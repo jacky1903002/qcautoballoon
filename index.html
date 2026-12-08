@@ -157,14 +157,11 @@
       font-size: 11px;
       border: none;
       background: transparent;
-      color: #dc2626;
+      color: #000000;
       font-weight: 600;
       text-align: center;
       cursor: pointer;
       outline: none;
-    }
-    .verified-select.has-value {
-      color: #000000;
     }
   </style>
 </head>
@@ -319,7 +316,7 @@
           <button onclick="autoGenerateBalloons(false)" id="btn-auto-balloon"
             class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 shadow-sm transition">
             <i class="fa-solid fa-wand-magic-sparkles"></i>
-            <span>2. 一鍵產生球標 (第II→III象限由上往下再往右)</span>
+            <span>2. 一鍵產生球標 (掃描到數字即於右上角加標)</span>
           </button>
 
           <button onclick="autoGenerateBalloons(true)" id="btn-rescan-ocr"
@@ -351,7 +348,7 @@
       <div class="bg-blue-50 border border-blue-200 text-blue-800 px-4 py-2 rounded-lg text-xs flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-4">
           <span><i class="fa-solid fa-circle-info mr-1"></i><strong>規則說明：</strong></span>
-          <span>• <strong>框框內均不自動產生球標</strong>（含備註框、GD&T 框、圖框/標題欄）；順序由<strong>第 II 象限左上角往下至第 III 象限，依此類推往右編碼</strong>。</span>
+          <span>• <strong>只要掃描到數字即於右上角自動加入球標</strong>（不限工程圖 NOTE 或框框區域）；順序由<strong>第 II 象限左上角往下至第 III 象限，依此類推往右編碼</strong>。</span>
           <span>• <strong>點擊圖面</strong>新增或點擊 <strong>×</strong> 刪除球標時，全部球標將<strong>自動重新依序編碼</strong>；<strong>雙擊球標</strong>可修改內容。</span>
         </div>
         <div class="font-semibold text-red-600">
@@ -368,7 +365,7 @@
         <div id="pdf-empty-state" class="my-auto text-center text-slate-500 py-20">
           <i class="fa-regular fa-file-pdf text-6xl text-slate-400 mb-4"></i>
           <p class="text-base font-semibold text-slate-600">請點擊上方「匯入工程圖 PDF」按鈕載入圖面</p>
-          <p class="text-xs text-slate-400 mt-1">支援高解析度 OCR 尺寸辨識、自動排除框框內內容、自動重新編碼</p>
+          <p class="text-xs text-slate-400 mt-1">只要掃描到數字即於右上角自動產生球標、支援拖曳與雙擊編輯</p>
         </div>
       </div>
     </main>
@@ -544,16 +541,16 @@
 
             <tr>
               <td colspan="6" class="text-center text-xs font-medium py-1.5">Verified &nbsp;&nbsp;&nbsp;允收判定</td>
-              <td class="p-0.5"><select class="verified-select" data-ver="v1" onchange="handleVerifiedChange(this)"><option value="">下拉式選單(OK,NG,允收)</option><option value="OK">OK</option><option value="NG">NG</option><option value="允收">允收</option></select></td>
-              <td class="p-0.5"><select class="verified-select" data-ver="v2" onchange="handleVerifiedChange(this)"><option value="">下拉式選單(OK,NG,允收)</option><option value="OK">OK</option><option value="NG">NG</option><option value="允收">允收</option></select></td>
-              <td class="p-0.5"><select class="verified-select" data-ver="v3" onchange="handleVerifiedChange(this)"><option value="">下拉式選單(OK,NG,允收)</option><option value="OK">OK</option><option value="NG">NG</option><option value="允收">允收</option></select></td>
-              <td class="p-0.5"><select class="verified-select" data-ver="v4" onchange="handleVerifiedChange(this)"><option value="">下拉式選單(OK,NG,允收)</option><option value="OK">OK</option><option value="NG">NG</option><option value="允收">允收</option></select></td>
-              <td class="p-0.5"><select class="verified-select" data-ver="v5" onchange="handleVerifiedChange(this)"><option value="">下拉式選單(OK,NG,允收)</option><option value="OK">OK</option><option value="NG">NG</option><option value="允收">允收</option></select></td>
-              <td class="p-0.5"><select class="verified-select" data-ver="v6" onchange="handleVerifiedChange(this)"><option value="">下拉式選單(OK,NG,允收)</option><option value="OK">OK</option><option value="NG">NG</option><option value="允收">允收</option></select></td>
-              <td class="p-0.5"><select class="verified-select" data-ver="v7" onchange="handleVerifiedChange(this)"><option value="">下拉式選單(OK,NG,允收)</option><option value="OK">OK</option><option value="NG">NG</option><option value="允收">允收</option></select></td>
-              <td class="p-0.5"><select class="verified-select" data-ver="v8" onchange="handleVerifiedChange(this)"><option value="">下拉式選單(OK,NG,允收)</option><option value="OK">OK</option><option value="NG">NG</option><option value="允收">允收</option></select></td>
-              <td class="p-0.5"><select class="verified-select" data-ver="v9" onchange="handleVerifiedChange(this)"><option value="">下拉式選單(OK,NG,允收)</option><option value="OK">OK</option><option value="NG">NG</option><option value="允收">允收</option></select></td>
-              <td class="p-0.5"><select class="verified-select" data-ver="v10" onchange="handleVerifiedChange(this)"><option value="">下拉式選單(OK,NG,允收)</option><option value="OK">OK</option><option value="NG">NG</option><option value="允收">允收</option></select></td>
+              <td class="p-0.5"><select class="verified-select" data-ver="v1" onchange="handleVerifiedChange(this)"><option value="">（空白）</option><option value="OK">OK</option><option value="NG">NG</option><option value="允收">允收</option></select></td>
+              <td class="p-0.5"><select class="verified-select" data-ver="v2" onchange="handleVerifiedChange(this)"><option value="">（空白）</option><option value="OK">OK</option><option value="NG">NG</option><option value="允收">允收</option></select></td>
+              <td class="p-0.5"><select class="verified-select" data-ver="v3" onchange="handleVerifiedChange(this)"><option value="">（空白）</option><option value="OK">OK</option><option value="NG">NG</option><option value="允收">允收</option></select></td>
+              <td class="p-0.5"><select class="verified-select" data-ver="v4" onchange="handleVerifiedChange(this)"><option value="">（空白）</option><option value="OK">OK</option><option value="NG">NG</option><option value="允收">允收</option></select></td>
+              <td class="p-0.5"><select class="verified-select" data-ver="v5" onchange="handleVerifiedChange(this)"><option value="">（空白）</option><option value="OK">OK</option><option value="NG">NG</option><option value="允收">允收</option></select></td>
+              <td class="p-0.5"><select class="verified-select" data-ver="v6" onchange="handleVerifiedChange(this)"><option value="">（空白）</option><option value="OK">OK</option><option value="NG">NG</option><option value="允收">允收</option></select></td>
+              <td class="p-0.5"><select class="verified-select" data-ver="v7" onchange="handleVerifiedChange(this)"><option value="">（空白）</option><option value="OK">OK</option><option value="NG">NG</option><option value="允收">允收</option></select></td>
+              <td class="p-0.5"><select class="verified-select" data-ver="v8" onchange="handleVerifiedChange(this)"><option value="">（空白）</option><option value="OK">OK</option><option value="NG">NG</option><option value="允收">允收</option></select></td>
+              <td class="p-0.5"><select class="verified-select" data-ver="v9" onchange="handleVerifiedChange(this)"><option value="">（空白）</option><option value="OK">OK</option><option value="NG">NG</option><option value="允收">允收</option></select></td>
+              <td class="p-0.5"><select class="verified-select" data-ver="v10" onchange="handleVerifiedChange(this)"><option value="">（空白）</option><option value="OK">OK</option><option value="NG">NG</option><option value="允收">允收</option></select></td>
             </tr>
 
             <tr>
@@ -573,20 +570,20 @@
             <tr>
               <td colspan="14" rowspan="3" class="editable-footer-cell align-top p-2 text-xs" data-footer="problemStatement" ondblclick="editFooterCell(this)" title="雙擊輸入問題說明">
                 <div class="font-bold text-center mb-2">問題說明 Problem Statement</div>
-                <div id="problem-statement-custom" class="text-center text-red-600 font-semibold py-6">自填</div>
+                <div id="problem-statement-custom" class="text-left text-black font-normal whitespace-pre-wrap py-2"></div>
               </td>
               <td class="text-right text-xs font-semibold whitespace-nowrap">合格數：</td>
-              <td class="editable-footer-cell text-center text-xs text-red-600 font-semibold" data-footer="passCount" ondblclick="editFooterCell(this)">自填</td>
+              <td class="editable-footer-cell text-center text-xs text-black font-semibold" data-footer="passCount" ondblclick="editFooterCell(this)"></td>
             </tr>
 
             <tr>
               <td class="text-right text-xs font-semibold whitespace-nowrap">不良數：</td>
-              <td class="editable-footer-cell text-center text-xs text-red-600 font-semibold" data-footer="failCount" ondblclick="editFooterCell(this)">自填</td>
+              <td class="editable-footer-cell text-center text-xs text-black font-semibold" data-footer="failCount" ondblclick="editFooterCell(this)"></td>
             </tr>
 
             <tr>
               <td class="text-right text-xs font-semibold whitespace-nowrap">特採數：</td>
-              <td class="editable-footer-cell text-center text-xs text-red-600 font-semibold" data-footer="concessionCount" ondblclick="editFooterCell(this)">自填</td>
+              <td class="editable-footer-cell text-center text-xs text-black font-semibold" data-footer="concessionCount" ondblclick="editFooterCell(this)"></td>
             </tr>
 
             <tr>
@@ -645,7 +642,6 @@
     let pdfDoc = null;
     let pdfFileName = "";
     let detectedTextItems = [];
-    let excludedBoxes = [];
     let balloons = [];
     let reportRows = [];
     let editingBalloonIndex = null;
@@ -914,16 +910,12 @@
         if (key === "problemStatement") {
           const customDiv = td.querySelector("#problem-statement-custom");
           if (customDiv) {
-            customDiv.textContent = val || "自填";
-            customDiv.className = val
-              ? "text-left text-black font-normal whitespace-pre-wrap py-2"
-              : "text-center text-red-600 font-semibold py-6";
+            customDiv.textContent = val;
+            customDiv.className = "text-left text-black font-normal whitespace-pre-wrap py-2";
           }
         } else if (key === "passCount" || key === "failCount" || key === "concessionCount") {
-          td.textContent = val || "自填";
-          td.className = val
-            ? "editable-footer-cell text-center text-xs text-black font-semibold"
-            : "editable-footer-cell text-center text-xs text-red-600 font-semibold";
+          td.textContent = val;
+          td.className = "editable-footer-cell text-center text-xs text-black font-semibold";
         } else {
           td.textContent = val;
         }
@@ -931,24 +923,13 @@
 
       document.querySelectorAll("select.verified-select[data-ver]").forEach((sel) => {
         const key = sel.getAttribute("data-ver");
-        const val = sheetFooter[key] || "";
-        sel.value = val;
-        if (val) {
-          sel.classList.add("has-value");
-        } else {
-          sel.classList.remove("has-value");
-        }
+        sel.value = sheetFooter[key] || "";
       });
     }
 
     window.handleVerifiedChange = (sel) => {
       const key = sel.getAttribute("data-ver");
       sheetFooter[key] = sel.value;
-      if (sel.value) {
-        sel.classList.add("has-value");
-      } else {
-        sel.classList.remove("has-value");
-      }
       saveToFirebase();
     };
 
@@ -970,7 +951,7 @@
           sheetFooter[key] = textarea.value.trim();
           td.innerHTML = `
             <div class="font-bold text-center mb-2">問題說明 Problem Statement</div>
-            <div id="problem-statement-custom" class="text-center text-red-600 font-semibold py-6">自填</div>
+            <div id="problem-statement-custom" class="text-left text-black font-normal whitespace-pre-wrap py-2"></div>
           `;
           renderSheetFooter();
           saveToFirebase();
@@ -979,6 +960,10 @@
         textarea.addEventListener("blur", commitArea);
         textarea.addEventListener("keydown", (e) => {
           if (e.key === "Escape") {
+            td.innerHTML = `
+              <div class="font-bold text-center mb-2">問題說明 Problem Statement</div>
+              <div id="problem-statement-custom" class="text-left text-black font-normal whitespace-pre-wrap py-2"></div>
+            `;
             renderSheetFooter();
           }
         });
@@ -1064,14 +1049,13 @@
       });
     };
 
-    // ==================== 頁面一：PDF 匯入、框框偵測、高解析度 OCR ====================
+    // ==================== 頁面一：PDF 匯入與高解析度 OCR（不限工程圖 NOTE / 框框） ====================
     window.handlePdfUpload = async (event) => {
       const file = event.target.files[0];
       if (!file) return;
 
       pdfFileName = file.name;
       detectedTextItems = [];
-      excludedBoxes = [];
       document.getElementById("pdf-filename-display").textContent = `已載入圖檔：${pdfFileName}`;
       if (!sheetMeta.partNo) {
         sheetMeta.partNo = pdfFileName.replace(/\.pdf$/i, "");
@@ -1096,129 +1080,12 @@
 
       await page.render({ canvasContext: context, viewport }).promise;
 
-      excludedBoxes = detectDrawingFramesFromCanvas(canvas);
-
       const textContent = await page.getTextContent();
-      detectedTextItems = extractDimensionTextItems(textContent, viewport);
+      detectedTextItems = extractNumberTextItems(textContent, viewport);
       saveToFirebase();
     };
 
-    function detectDrawingFramesFromCanvas(canvas) {
-      const ctx = canvas.getContext("2d");
-      const w = canvas.width;
-      const h = canvas.height;
-      if (w < 50 || h < 50) return [];
-
-      const imgData = ctx.getImageData(0, 0, w, h).data;
-      const isDark = (x, y) => {
-        const idx = (y * w + x) * 4;
-        const gray = 0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2];
-        return gray < 150;
-      };
-
-      const stepX = Math.max(2, Math.floor(w / 240));
-      const stepY = Math.max(2, Math.floor(h / 240));
-      const hLines = [];
-      const vLines = [];
-
-      for (let y = 0; y < h; y += stepY) {
-        let runStart = null;
-        for (let x = 0; x < w; x += stepX) {
-          if (isDark(x, y)) {
-            if (runStart === null) runStart = x;
-          } else if (runStart !== null) {
-            const lenPct = ((x - runStart) / w) * 100;
-            if (lenPct >= 10) {
-              hLines.push({
-                x1Pct: (runStart / w) * 100,
-                x2Pct: (x / w) * 100,
-                yPct: (y / h) * 100
-              });
-            }
-            runStart = null;
-          }
-        }
-        if (runStart !== null) {
-          const lenPct = ((w - runStart) / w) * 100;
-          if (lenPct >= 10) {
-            hLines.push({
-              x1Pct: (runStart / w) * 100,
-              x2Pct: 100,
-              yPct: (y / h) * 100
-            });
-          }
-        }
-      }
-
-      for (let x = 0; x < w; x += stepX) {
-        let runStart = null;
-        for (let y = 0; y < h; y += stepY) {
-          if (isDark(x, y)) {
-            if (runStart === null) runStart = y;
-          } else if (runStart !== null) {
-            const lenPct = ((y - runStart) / h) * 100;
-            if (lenPct >= 6) {
-              vLines.push({
-                xPct: (x / w) * 100,
-                y1Pct: (runStart / h) * 100,
-                y2Pct: (y / h) * 100
-              });
-            }
-            runStart = null;
-          }
-        }
-        if (runStart !== null) {
-          const lenPct = ((h - runStart) / h) * 100;
-          if (lenPct >= 6) {
-            vLines.push({
-              xPct: (x / w) * 100,
-              y1Pct: (runStart / h) * 100,
-              y2Pct: 100
-            });
-          }
-        }
-      }
-
-      const boxes = [];
-      for (let i = 0; i < hLines.length; i++) {
-        for (let j = i + 1; j < hLines.length; j++) {
-          const top = hLines[i].yPct < hLines[j].yPct ? hLines[i] : hLines[j];
-          const bot = hLines[i].yPct < hLines[j].yPct ? hLines[j] : hLines[i];
-          const boxH = bot.yPct - top.yPct;
-          if (boxH < 3.5 || boxH > 45) continue;
-
-          const overlapX1 = Math.max(top.x1Pct, bot.x1Pct);
-          const overlapX2 = Math.min(top.x2Pct, bot.x2Pct);
-          if (overlapX2 - overlapX1 < 10) continue;
-
-          const leftV = vLines.find(
-            (v) =>
-              Math.abs(v.xPct - overlapX1) < 2.2 &&
-              v.y1Pct <= top.yPct + 2.5 &&
-              v.y2Pct >= bot.yPct - 2.5
-          );
-          const rightV = vLines.find(
-            (v) =>
-              Math.abs(v.xPct - overlapX2) < 2.2 &&
-              v.y1Pct <= top.yPct + 2.5 &&
-              v.y2Pct >= bot.yPct - 2.5
-          );
-
-          if (leftV && rightV) {
-            boxes.push({
-              xMin: overlapX1 - 0.5,
-              xMax: overlapX2 + 0.5,
-              yMin: top.yPct - 0.5,
-              yMax: bot.yPct + 0.5
-            });
-          }
-        }
-      }
-
-      return boxes;
-    }
-
-    function extractDimensionTextItems(textContent, viewport) {
+    function extractNumberTextItems(textContent, viewport) {
       const rawItems = [];
 
       for (const item of textContent.items) {
@@ -1233,7 +1100,7 @@
 
         const xPct = (x / viewport.width) * 100;
         const yPct = (y / viewport.height) * 100;
-        if (xPct < 2.5 || xPct > 97.5 || yPct < 2.5 || yPct > 97.5) continue;
+        if (xPct < 0.5 || xPct > 99.5 || yPct < 0.5 || yPct > 99.5) continue;
 
         rawItems.push({
           str,
@@ -1244,7 +1111,7 @@
         });
       }
 
-      return mergeAndFilterDimensionWords(rawItems);
+      return mergeNumberItems(rawItems);
     }
 
     async function buildHighResOcrCanvas() {
@@ -1260,10 +1127,6 @@
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, offCanvas.width, offCanvas.height);
       await page.render({ canvasContext: ctx, viewport }).promise;
-
-      if (excludedBoxes.length === 0) {
-        excludedBoxes = detectDrawingFramesFromCanvas(offCanvas);
-      }
 
       const imgData = ctx.getImageData(0, 0, offCanvas.width, offCanvas.height);
       const data = imgData.data;
@@ -1312,75 +1175,19 @@
           const wPct = ((x1 - x0) / highResCanvas.width) * 100;
           const hPct = ((y1 - y0) / highResCanvas.height) * 100;
 
-          if (xPct < 2.5 || xPct > 97.5 || yPct < 2.5 || yPct > 97.5) continue;
-          if (wPct > 25 || hPct > 6) continue;
+          if (xPct < 0.5 || xPct > 99.5 || yPct < 0.5 || yPct > 99.5) continue;
 
           rawWords.push({ str, xPct, yPct, wPct, hPct });
         }
       }
 
-      const filtered = mergeAndFilterDimensionWords(rawWords);
-      badge.textContent = `OCR 完成，偵測到 ${filtered.length} 個尺寸（已排除框框內項目）`;
+      const filtered = mergeNumberItems(rawWords);
+      badge.textContent = `OCR 完成，掃描到 ${filtered.length} 個含數字項目`;
       setTimeout(() => badge.classList.add("hidden"), 4500);
       return filtered;
     }
 
-    function detectAllExcludedBoxes(mergedItems) {
-      const boxes = [...excludedBoxes];
-
-      for (const item of mergedItems) {
-        if (/(GENERAL\s+NOTES?|NOTES?)\s*:?$/i.test(item.str.trim())) {
-          boxes.push({
-            xMin: Math.max(0, item.xPct - 3),
-            xMax: Math.min(100, item.xPct + 60),
-            yMin: Math.max(0, item.yPct - 3),
-            yMax: Math.min(100, item.yPct + 35)
-          });
-        }
-        if (/(GD&T|形位公差|關鍵檢驗特性)/i.test(item.str.trim())) {
-          boxes.push({
-            xMin: Math.max(0, item.xPct - 3),
-            xMax: Math.min(100, item.xPct + 55),
-            yMin: Math.max(0, item.yPct - 3),
-            yMax: Math.min(100, item.yPct + 35)
-          });
-        }
-        if (/(零件名稱|圖面編號|材質規格|量測設備|STEPPED LOCATING BLOCK|DWG-CNC)/i.test(item.str.trim())) {
-          boxes.push({
-            xMin: Math.max(0, item.xPct - 5),
-            xMax: 100,
-            yMin: Math.max(0, item.yPct - 4),
-            yMax: 100
-          });
-        }
-      }
-
-      return boxes;
-    }
-
-    function isInsideAnyBox(item, boxes) {
-      const centerX = item.xPct + item.wPct / 2;
-      const centerY = item.yPct - item.hPct / 2;
-
-      if (/^\d{1,2}\.\s*/.test(item.str)) return true;
-      if (/(ISO\s*2768|Ra\s*\d|\+\/-?\s*0\.\d+\s*°|陽極氧化|去毛刺|平面度|垂直度|位置度|未註明倒角|C0\.5)/i.test(item.str)) {
-        return true;
-      }
-
-      for (const box of boxes) {
-        if (
-          centerX >= box.xMin &&
-          centerX <= box.xMax &&
-          centerY >= box.yMin &&
-          centerY <= box.yMax
-        ) {
-          return true;
-        }
-      }
-      return false;
-    }
-
-    function mergeAndFilterDimensionWords(words) {
+    function mergeNumberItems(words) {
       const sorted = [...words].sort((a, b) =>
         Math.abs(a.yPct - b.yPct) < 0.85 ? a.xPct - b.xPct : a.yPct - b.yPct
       );
@@ -1401,26 +1208,15 @@
         }
       }
 
-      const boxesToExclude = detectAllExcludedBoxes(merged);
-
-      const excludeKeywords = /^(NOTES|SECTION|DETAIL|SCALE|REV|DATE|APPROV|PROTOTYPE|CONFIDENTIAL|SHEET|SIZE|DWG|PART|MATERIAL|DESCRIPTION|QTY|ITEM|SEE|NOTE|TOOL|PATH|ALL|AROUND|FINISH|MACHINING|APERTURE|VACUUM|SPECIAL|HANDLING|REQUIRED|TUNGSTEN|PURE|BASEPLATE|VSEA|MAX|MIN|THRU|BREAK|DO|NOT|FROM|NICKS|FREE|CONTAMINANTS|OPERATIONS|SHRINK|FIT|USING|INTO|SHOWN|BAG|TAG|WITH|LATEST|VENDOR|MECHANICAL|ENGRAVE|HIGH|LETTERING|APPROXIMATELY|WHERE|BALL|ENDMILL|CUTTER)$/i;
-      const dimensionRegex = /(\d+\.\d+|\.\d{2,4}|\b\d{3,4}\b|[Øø]\s*\.?\d+|R\s*\.?\d+|\d+\s*°|[2-5]\s*[xX]\s*\.?\d+)/;
-
-      return merged.filter((item) => {
-        const clean = item.str.replace(/[|,_'"`~]/g, "").trim();
-        if (!clean || clean.length < 2) return false;
-        item.str = clean;
-
-        if (isInsideAnyBox(item, boxesToExclude)) return false;
-
-        if (excludeKeywords.test(clean)) return false;
-        if (/^[1-9]\.$/.test(clean)) return false;
-        if (!/\d/.test(clean)) return false;
-        return dimensionRegex.test(clean);
-      });
+      return merged
+        .map((item) => ({
+          ...item,
+          str: item.str.replace(/[|,_'"`~]/g, "").trim()
+        }))
+        .filter((item) => item.str && /\d/.test(item.str));
     }
 
-    function sortByAttach2VerticalBands(items) {
+    function sortByVerticalBands(items) {
       const bandWidth = 22;
       return [...items].sort((a, b) => {
         const bandA = Math.floor(a.xPct / bandWidth);
@@ -1470,30 +1266,30 @@
       const btn = document.getElementById("btn-auto-balloon");
       const origHtml = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>正在辨識尺寸並排除框框內區域...</span>';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>正在掃描數字並於右上角加入球標...</span>';
 
       try {
         if (forceRescan || detectedTextItems.length === 0) {
           detectedTextItems = await runOcrOnCanvas();
         }
 
-        const sorted = sortByAttach2VerticalBands(detectedTextItems);
+        const sorted = sortByVerticalBands(detectedTextItems);
 
         const newBalloons = [];
         let mainSeq = 1;
 
         sorted.forEach((item) => {
           const multiMatch = item.str.match(/^([2-5])\s*[xX]\s*(.+)$/);
-          const topRightX = Math.min(98, item.xPct + item.wPct + 0.9);
-          const topRightY = Math.max(2, item.yPct - item.hPct - 0.5);
+          const topRightX = Math.min(98.5, item.xPct + item.wPct + 0.9);
+          const topRightY = Math.max(1.5, item.yPct - item.hPct - 0.5);
 
           if (multiMatch) {
             const count = parseInt(multiMatch[1], 10);
             const baseSpec = item.str;
             for (let sub = 1; sub <= count; sub++) {
               const label = `${mainSeq}.${sub}`;
-              const offsetX = Math.min(98, topRightX + (sub - 1) * 1.4);
-              const offsetY = Math.max(2, topRightY - (sub - 1) * 0.6);
+              const offsetX = Math.min(98.5, topRightX + (sub - 1) * 1.4);
+              const offsetY = Math.max(1.5, topRightY - (sub - 1) * 0.6);
 
               newBalloons.push({
                 id: `b_${Date.now()}_${mainSeq}_${sub}`,
@@ -1529,12 +1325,6 @@
       }
     };
 
-    /**
-     * 只要有球標，自動代入：
-     * - 欄位二 (feature)："distance"（可雙擊修改）
-     * - 欄位四 (Tolerance + / -)："+0.005"、"-0.005"（可雙擊修改）
-     * - 欄位五 (Measuring Equipment)："CMM"（可雙擊修改）
-     */
     function syncBalloonsToReport() {
       const oldById = new Map(reportRows.filter((r) => r.balloonId).map((r) => [r.balloonId, r]));
       const oldByItemNo = new Map(reportRows.map((r) => [String(r.itemNo), r]));
