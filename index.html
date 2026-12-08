@@ -35,7 +35,7 @@
       width: 28px;
       height: 28px;
       border-radius: 50%;
-      background-color: rgba(255, 255, 255, 0.92);
+      background-color: rgba(255, 255, 255, 0.94);
       color: #dc2626;
       font-weight: 800;
       font-size: 11px;
@@ -46,6 +46,7 @@
       box-shadow: 0 2px 5px rgba(220, 38, 38, 0.28);
       cursor: grab;
       user-select: none;
+      touch-action: none;
       transform: translate(-50%, -50%);
       z-index: 20;
       transition: transform 0.08s ease, background-color 0.15s;
@@ -260,7 +261,7 @@
           <button onclick="autoGenerateBalloons(false)" id="btn-auto-balloon"
             class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 shadow-sm transition">
             <i class="fa-solid fa-wand-magic-sparkles"></i>
-            <span>2. 一鍵產生球標 (左上→右下)</span>
+            <span>2. 一鍵產生球標 (左上→下→右)</span>
           </button>
 
           <button onclick="autoGenerateBalloons(true)" id="btn-rescan-ocr"
@@ -293,7 +294,7 @@
       <div class="bg-blue-50 border border-blue-200 text-blue-800 px-4 py-2 rounded-lg text-xs flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-4">
           <span><i class="fa-solid fa-circle-info mr-1"></i><strong>操作說明：</strong></span>
-          <span>• <strong>點擊圖面</strong>新增球標；<strong>拖曳</strong>移動位置；<strong>雙擊球標</strong>修改編號與規格；點擊 <strong>×</strong> 刪除。</span>
+          <span>• 自動編號順序：<strong>第 II 象限左上角往下至第 III 象限，再往右依序標示</strong>；<strong>點擊圖面</strong>新增球標；<strong>拖曳</strong>移動；<strong>雙擊球標</strong>修改內容；點擊 <strong>×</strong> 刪除。</span>
         </div>
         <div class="font-semibold text-red-600">
           目前球標總數：<span id="balloon-total-text">0</span> 顆
@@ -834,6 +835,24 @@
       });
     }
 
+    /**
+     * 四象限垂直掃描排序：
+     * 先左側（第 II 象限左上角往下至第 III 象限，xPct < 50），再右側（第 I 象限往下至第 IV 象限，xPct >= 50）
+     */
+    function sortByQuadrantTopToBottomLeftToRight(items) {
+      const compareTopToBottomThenLeftToRight = (a, b) => {
+        const rowA = Math.floor(a.yPct / 2.2);
+        const rowB = Math.floor(b.yPct / 2.2);
+        if (rowA !== rowB) return rowA - rowB;
+        return a.xPct - b.xPct;
+      };
+
+      const leftSide = items.filter((item) => item.xPct < 50).sort(compareTopToBottomThenLeftToRight);
+      const rightSide = items.filter((item) => item.xPct >= 50).sort(compareTopToBottomThenLeftToRight);
+
+      return [...leftSide, ...rightSide];
+    }
+
     // ==================== 一鍵產生球標 ====================
     window.autoGenerateBalloons = async (forceRescan = false) => {
       if (!pdfDoc) {
@@ -853,12 +872,7 @@
           detectedTextItems = await runOcrOnCanvas();
         }
 
-        const sorted = [...detectedTextItems].sort((a, b) => {
-          const rowA = Math.floor(a.yPct / 2.2);
-          const rowB = Math.floor(b.yPct / 2.2);
-          if (rowA !== rowB) return rowA - rowB;
-          return a.xPct - b.xPct;
-        });
+        const sorted = sortByQuadrantTopToBottomLeftToRight(detectedTextItems);
 
         const newBalloons = [];
         let mainSeq = 1;
@@ -974,10 +988,10 @@
       saveToFirebase();
     };
 
-    // 雙擊球標開啟修改視窗
     window.openBalloonEditModal = (index) => {
       editingBalloonIndex = index;
       const b = balloons[index];
+      if (!b) return;
       document.getElementById("edit-balloon-label").value = b.label ?? "";
       document.getElementById("edit-balloon-spec").value = b.specText ?? "";
       document.getElementById("balloon-edit-modal").classList.remove("hidden");
@@ -985,7 +999,7 @@
         const input = document.getElementById("edit-balloon-label");
         input.focus();
         input.select();
-      }, 50);
+      }, 30);
     };
 
     window.closeBalloonEditModal = () => {
@@ -1007,7 +1021,6 @@
       balloons[editingBalloonIndex].label = newLabel;
       balloons[editingBalloonIndex].specText = newSpec;
 
-      // 同步更新對應報表列
       const matchedRow = reportRows.find((r) => String(r.itemNo) === String(oldLabel));
       if (matchedRow) {
         matchedRow.itemNo = newLabel;
@@ -1022,7 +1035,6 @@
       saveToFirebase();
     };
 
-    // 支援在編輯彈窗中按 Enter 快速儲存
     document.addEventListener("keydown", (e) => {
       const modal = document.getElementById("balloon-edit-modal");
       if (!modal.classList.contains("hidden") && e.key === "Enter") {
@@ -1045,8 +1057,8 @@
         el.title = `編號 ${b.label}${b.specText ? " | 規格: " + b.specText : ""} (雙擊修改內容 / 拖曳移動)`;
         el.textContent = b.label;
 
-        // 雙擊球標更改內容
         el.addEventListener("dblclick", (e) => {
+          e.preventDefault();
           e.stopPropagation();
           openBalloonEditModal(index);
         });
@@ -1070,18 +1082,31 @@
     }
 
     function makeBalloonDraggable(el, index) {
-      let isDragging = false;
+      let isPointerDown = false;
+      let hasMoved = false;
+      let startX = 0;
+      let startY = 0;
 
-      el.addEventListener("mousedown", (e) => {
+      el.addEventListener("pointerdown", (e) => {
         if (e.target.classList.contains("balloon-delete-btn")) return;
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+
         e.stopPropagation();
-        isDragging = true;
+        isPointerDown = true;
+        hasMoved = false;
+        startX = e.clientX;
+        startY = e.clientY;
 
         const overlay = document.getElementById("balloon-overlay");
         const rect = overlay.getBoundingClientRect();
 
-        const onMouseMove = (moveEvent) => {
-          if (!isDragging) return;
+        const onPointerMove = (moveEvent) => {
+          if (!isPointerDown) return;
+          const dx = moveEvent.clientX - startX;
+          const dy = moveEvent.clientY - startY;
+          if (!hasMoved && Math.hypot(dx, dy) < 5) return;
+          hasMoved = true;
+
           let newXPct = ((moveEvent.clientX - rect.left) / rect.width) * 100;
           let newYPct = ((moveEvent.clientY - rect.top) / rect.height) * 100;
           newXPct = Math.max(1, Math.min(99, newXPct));
@@ -1093,17 +1118,18 @@
           balloons[index].yPct = Number(newYPct.toFixed(2));
         };
 
-        const onMouseUp = () => {
-          if (isDragging) {
-            isDragging = false;
-            document.removeEventListener("mousemove", onMouseMove);
-            document.removeEventListener("mouseup", onMouseUp);
+        const onPointerUp = () => {
+          if (!isPointerDown) return;
+          isPointerDown = false;
+          window.removeEventListener("pointermove", onPointerMove);
+          window.removeEventListener("pointerup", onPointerUp);
+          if (hasMoved) {
             saveToFirebase();
           }
         };
 
-        document.addEventListener("mousemove", onMouseMove);
-        document.addEventListener("mouseup", onMouseUp);
+        window.addEventListener("pointermove", onPointerMove);
+        window.addEventListener("pointerup", onPointerUp);
       });
     }
 
