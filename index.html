@@ -1723,6 +1723,24 @@
       saveToFirebase();
     };
 
+    // ==================== 清理浮點數精度尾數（如 8.120000000000001 -> 8.12） ====================
+    function sanitizeImportedValue(val) {
+      if (val === null || val === undefined) return "";
+      const str = String(val).trim();
+      if (!str) return "";
+
+      // 若出現典型 IEEE 754 浮點數長尾（例如 0000000000001 或 9999999999999）或科學記號
+      if (/^[+-]?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(str)) {
+        if (/\d{6,}/.test(str.split(".")[1] || "") || /[eE]/.test(str)) {
+          const num = Number(str);
+          if (Number.isFinite(num)) {
+            return String(Number(num.toFixed(6)));
+          }
+        }
+      }
+      return str;
+    }
+
     // ==================== 匯入 Excel 量測值 ====================
     window.handleImportExcel = async (event) => {
       const file = event.target.files[0];
@@ -1732,7 +1750,7 @@
         const arrayBuffer = await file.arrayBuffer();
         const wb = XLSX.read(arrayBuffer, { type: "array" });
         const firstSheet = wb.Sheets[wb.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: "" });
+        const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: "", raw: false });
 
         if (!rows || rows.length === 0) {
           alert("Excel 檔案內無資料！");
@@ -1808,22 +1826,31 @@
 
         for (let r = dataStartRow; r < rows.length; r++) {
           const row = rows[r];
-          const itemKey = String(row[itemColIdx] ?? "").trim();
+          const itemKey = sanitizeImportedValue(row[itemColIdx]);
           if (!itemKey) continue;
 
           const targetRow = reportMap.get(itemKey);
           if (targetRow) {
             matchedCount++;
-            if (featureColIdx !== -1 && row[featureColIdx] !== "") targetRow.feature = String(row[featureColIdx]).trim();
-            if (specColIdx !== -1 && row[specColIdx] !== "") targetRow.spec = String(row[specColIdx]).trim();
-            if (tolPlusColIdx !== -1 && row[tolPlusColIdx] !== "") targetRow.tolPlus = String(row[tolPlusColIdx]).trim();
-            if (tolMinusColIdx !== -1 && row[tolMinusColIdx] !== "") targetRow.tolMinus = String(row[tolMinusColIdx]).trim();
-            if (equipColIdx !== -1 && row[equipColIdx] !== "") targetRow.equipment = String(row[equipColIdx]).trim();
+            const fVal = sanitizeImportedValue(row[featureColIdx]);
+            const sVal = sanitizeImportedValue(row[specColIdx]);
+            const tpVal = sanitizeImportedValue(row[tolPlusColIdx]);
+            const tmVal = sanitizeImportedValue(row[tolMinusColIdx]);
+            const eqVal = sanitizeImportedValue(row[equipColIdx]);
+
+            if (featureColIdx !== -1 && fVal !== "") targetRow.feature = fVal;
+            if (specColIdx !== -1 && sVal !== "") targetRow.spec = sVal;
+            if (tolPlusColIdx !== -1 && tpVal !== "") targetRow.tolPlus = tpVal;
+            if (tolMinusColIdx !== -1 && tmVal !== "") targetRow.tolMinus = tmVal;
+            if (equipColIdx !== -1 && eqVal !== "") targetRow.equipment = eqVal;
 
             for (let m = 1; m <= 10; m++) {
               const colIdx = measColMap[`m${m}`];
-              if (colIdx !== undefined && row[colIdx] !== undefined && String(row[colIdx]).trim() !== "") {
-                targetRow[`m${m}`] = String(row[colIdx]).trim();
+              if (colIdx !== undefined) {
+                const mVal = sanitizeImportedValue(row[colIdx]);
+                if (mVal !== "") {
+                  targetRow[`m${m}`] = mVal;
+                }
               }
             }
           }
