@@ -79,10 +79,10 @@
       display: block;
     }
 
-    /* 1:1 還原附圖1檢驗表樣式 */
+    /* 1:1 還原檢驗表樣式 */
     .inspection-sheet {
       width: 100%;
-      min-width: 1220px;
+      min-width: 1260px;
       border-collapse: collapse;
       border: 2px solid #000000;
       background-color: #ffffff;
@@ -121,7 +121,8 @@
     .meta-val:hover,
     .data-cell:hover,
     .logo-box:hover,
-    .doc-no-box:hover {
+    .doc-no-box:hover,
+    .editable-footer-cell:hover {
       background-color: #eff6ff;
     }
     .col-header-main {
@@ -149,6 +150,20 @@
       outline: none;
       font-size: 12px;
       background: #ffffff;
+      color: #000000;
+    }
+    .verified-select {
+      width: 100%;
+      font-size: 11px;
+      border: none;
+      background: transparent;
+      color: #dc2626;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      outline: none;
+    }
+    .verified-select.has-value {
       color: #000000;
     }
   </style>
@@ -248,7 +263,7 @@
     
     <!-- 頂部狀態與導覽列 -->
     <header class="bg-slate-900 text-white shadow-md sticky top-0 z-40">
-      <div class="max-w-[1680px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="max-w-[1720px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-4">
           <div class="flex items-center gap-2">
             <i class="fa-solid fa-bullseye text-red-400 text-xl"></i>
@@ -292,7 +307,7 @@
     </header>
 
     <!-- ==================== 頁面一：球標自動產生系統 ==================== -->
-    <main id="page1-container" class="flex-1 max-w-[1680px] w-full mx-auto p-4 flex flex-col gap-4">
+    <main id="page1-container" class="flex-1 max-w-[1720px] w-full mx-auto p-4 flex flex-col gap-4">
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-3.5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2.5">
           <label class="cursor-pointer bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 shadow-sm transition">
@@ -336,7 +351,7 @@
       <div class="bg-blue-50 border border-blue-200 text-blue-800 px-4 py-2 rounded-lg text-xs flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-4">
           <span><i class="fa-solid fa-circle-info mr-1"></i><strong>規則說明：</strong></span>
-          <span>• 自動排除工程圖備註(NOTES)框內文字；順序由<strong>第 II 象限左上角往下至第 III 象限，依此類推往右編碼</strong>。</span>
+          <span>• <strong>框框內均不自動產生球標</strong>（含備註框、GD&T 框、圖框/標題欄）；順序由<strong>第 II 象限左上角往下至第 III 象限，依此類推往右編碼</strong>。</span>
           <span>• <strong>點擊圖面</strong>新增或點擊 <strong>×</strong> 刪除球標時，全部球標將<strong>自動重新依序編碼</strong>；<strong>雙擊球標</strong>可修改內容。</span>
         </div>
         <div class="font-semibold text-red-600">
@@ -353,14 +368,13 @@
         <div id="pdf-empty-state" class="my-auto text-center text-slate-500 py-20">
           <i class="fa-regular fa-file-pdf text-6xl text-slate-400 mb-4"></i>
           <p class="text-base font-semibold text-slate-600">請點擊上方「匯入工程圖 PDF」按鈕載入圖面</p>
-          <p class="text-xs text-slate-400 mt-1">支援高解析度 OCR 尺寸辨識、自動排除備註框、自動重新編碼</p>
+          <p class="text-xs text-slate-400 mt-1">支援高解析度 OCR 尺寸辨識、自動排除框框內內容、自動重新編碼</p>
         </div>
       </div>
     </main>
 
-    <!-- ==================== 頁面二：自動報表系統（1:1 附圖 1 產品檢驗表） ==================== -->
-    <main id="page2-container" class="hidden flex-1 max-w-[1680px] w-full mx-auto p-4 flex flex-col gap-4">
-      <!-- 報表操作工具列 -->
+    <!-- ==================== 頁面二：自動報表系統 ==================== -->
+    <main id="page2-container" class="hidden flex-1 max-w-[1720px] w-full mx-auto p-4 flex flex-col gap-4">
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-3.5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-3">
           <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
@@ -368,7 +382,7 @@
             產品檢驗表 (Supplier Outgoing Inspection Plan)
           </h2>
           <span class="text-xs text-slate-500 bg-slate-100 px-2.5 py-1 rounded">
-            <i class="fa-solid fa-pen-to-square text-blue-600 mr-1"></i>雙擊表頭欄位、Logo、文件編號或任意量測格皆可修改
+            <i class="fa-solid fa-pen-to-square text-blue-600 mr-1"></i>有球標自動代入 distance / +0.005 / -0.005 / CMM，雙擊皆可修改
           </span>
         </div>
 
@@ -385,7 +399,6 @@
             <span>新增列</span>
           </button>
 
-          <!-- 匯入 Excel 功能 -->
           <label class="cursor-pointer bg-amber-600 hover:bg-amber-700 text-white px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-sm transition"
             title="匯入 Excel 檔案，依 Item # 編號自動填入所有量測值">
             <i class="fa-solid fa-file-import"></i>
@@ -407,30 +420,28 @@
         </div>
       </div>
 
-      <!-- 1:1 附圖 1 檢驗表主體 -->
       <div id="report-export-area" class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 overflow-x-auto">
         <table id="qc-report-table" class="inspection-sheet">
           <colgroup>
-            <col style="width: 4.5%;" />  <!-- Item # -->
-            <col style="width: 8.5%;" />  <!-- Feature -->
-            <col style="width: 11%;" />   <!-- Specification -->
-            <col style="width: 5.5%;" />  <!-- + Tol -->
-            <col style="width: 5.5%;" />  <!-- - Tol -->
-            <col style="width: 9%;" />    <!-- Measuring Equipment -->
-            <col style="width: 5.6%;" />  <!-- Meas 1 -->
-            <col style="width: 5.6%;" />  <!-- Meas 2 -->
-            <col style="width: 5.6%;" />  <!-- Meas 3 -->
-            <col style="width: 5.6%;" />  <!-- Meas 4 -->
-            <col style="width: 5.6%;" />  <!-- Meas 5 -->
-            <col style="width: 5.6%;" />  <!-- Meas 6 -->
-            <col style="width: 5.6%;" />  <!-- Meas 7 -->
-            <col style="width: 5.6%;" />  <!-- Meas 8 -->
-            <col style="width: 5.6%;" />  <!-- Meas 9 -->
-            <col style="width: 5.6%;" />  <!-- Meas 10 -->
+            <col style="width: 4.5%;" />
+            <col style="width: 8.5%;" />
+            <col style="width: 11%;" />
+            <col style="width: 5.5%;" />
+            <col style="width: 5.5%;" />
+            <col style="width: 9%;" />
+            <col style="width: 5.6%;" />
+            <col style="width: 5.6%;" />
+            <col style="width: 5.6%;" />
+            <col style="width: 5.6%;" />
+            <col style="width: 5.6%;" />
+            <col style="width: 5.6%;" />
+            <col style="width: 5.6%;" />
+            <col style="width: 5.6%;" />
+            <col style="width: 5.6%;" />
+            <col style="width: 5.6%;" />
           </colgroup>
 
           <thead>
-            <!-- 表頭第 1 列：Logo + 公司名稱 + 文件編號 -->
             <tr>
               <td colspan="2" rowspan="2" id="sheet-logo-cell" class="logo-box text-center cursor-pointer p-1"
                 ondblclick="editLogoUrl()" title="雙擊貼上圖片網址">
@@ -446,14 +457,12 @@
               </td>
             </tr>
 
-            <!-- 表頭第 2 列：產品檢驗表標題 -->
             <tr>
               <td colspan="12" class="sheet-title-form py-2">
                 產品檢驗表 &nbsp;Supplier &nbsp;Outgoing Inspection Plan
               </td>
             </tr>
 
-            <!-- 表頭資訊列 1 -->
             <tr>
               <td colspan="2" class="meta-label">Part No &nbsp;&nbsp;品號</td>
               <td class="meta-val" data-meta="partNo" ondblclick="editMetaCell(this)"></td>
@@ -465,7 +474,6 @@
               <td colspan="3" class="meta-val" data-meta="inspectedBy" ondblclick="editMetaCell(this)"></td>
             </tr>
 
-            <!-- 表頭資訊列 2 -->
             <tr>
               <td colspan="2" class="meta-label">Rev No &nbsp;&nbsp;&nbsp;版次</td>
               <td class="meta-val" data-meta="revNo" ondblclick="editMetaCell(this)"></td>
@@ -477,7 +485,6 @@
               <td colspan="3" class="meta-val" data-meta="dateTime" ondblclick="editMetaCell(this)"></td>
             </tr>
 
-            <!-- 表頭資訊列 3 -->
             <tr>
               <td colspan="2" class="meta-label">PO #/ WO #訂單/工單</td>
               <td class="meta-val" data-meta="poWoNo" ondblclick="editMetaCell(this)"></td>
@@ -489,7 +496,6 @@
               <td colspan="3" class="meta-val" data-meta="concurredBy" ondblclick="editMetaCell(this)"></td>
             </tr>
 
-            <!-- 欄位標題列第 1 層 -->
             <tr>
               <th rowspan="2" class="col-header-main">Item #<br>編 &nbsp;號</th>
               <th rowspan="2" class="col-header-main">Feature<br>特 徵</th>
@@ -502,7 +508,6 @@
               <th colspan="10" class="col-header-main py-1">Inspection Record &nbsp;&nbsp;檢測記錄</th>
             </tr>
 
-            <!-- 欄位標題列第 2 層：Meas.(1) ~ Meas.(10) -->
             <tr>
               <th class="col-header-meas">Meas.(1)<br>量測值 (1)</th>
               <th class="col-header-meas">Meas.(2)<br>量測值 (2)</th>
@@ -518,6 +523,78 @@
           </thead>
 
           <tbody id="qc-report-tbody"></tbody>
+
+          <!-- 1:1 恆出現之表尾區塊 -->
+          <tfoot id="qc-report-tfoot">
+            <tr>
+              <td colspan="2" class="col-header-main py-2">Appearance Inspection<br>外觀檢查</td>
+              <td class="col-header-main py-2">Appearance<br>Inspection<br>Specification<br>外觀檢查規範</td>
+              <td colspan="3" class="col-header-main py-2">Visual Inspection<br>目視檢</td>
+              <td class="editable-footer-cell text-center text-xs" data-footer="app1" ondblclick="editFooterCell(this)"></td>
+              <td class="editable-footer-cell text-center text-xs" data-footer="app2" ondblclick="editFooterCell(this)"></td>
+              <td class="editable-footer-cell text-center text-xs" data-footer="app3" ondblclick="editFooterCell(this)"></td>
+              <td class="editable-footer-cell text-center text-xs" data-footer="app4" ondblclick="editFooterCell(this)"></td>
+              <td class="editable-footer-cell text-center text-xs" data-footer="app5" ondblclick="editFooterCell(this)"></td>
+              <td class="editable-footer-cell text-center text-xs" data-footer="app6" ondblclick="editFooterCell(this)"></td>
+              <td class="editable-footer-cell text-center text-xs" data-footer="app7" ondblclick="editFooterCell(this)"></td>
+              <td class="editable-footer-cell text-center text-xs" data-footer="app8" ondblclick="editFooterCell(this)"></td>
+              <td class="editable-footer-cell text-center text-xs" data-footer="app9" ondblclick="editFooterCell(this)"></td>
+              <td class="editable-footer-cell text-center text-xs" data-footer="app10" ondblclick="editFooterCell(this)"></td>
+            </tr>
+
+            <tr>
+              <td colspan="6" class="text-center text-xs font-medium py-1.5">Verified &nbsp;&nbsp;&nbsp;允收判定</td>
+              <td class="p-0.5"><select class="verified-select" data-ver="v1" onchange="handleVerifiedChange(this)"><option value="">下拉式選單(OK,NG,允收)</option><option value="OK">OK</option><option value="NG">NG</option><option value="允收">允收</option></select></td>
+              <td class="p-0.5"><select class="verified-select" data-ver="v2" onchange="handleVerifiedChange(this)"><option value="">下拉式選單(OK,NG,允收)</option><option value="OK">OK</option><option value="NG">NG</option><option value="允收">允收</option></select></td>
+              <td class="p-0.5"><select class="verified-select" data-ver="v3" onchange="handleVerifiedChange(this)"><option value="">下拉式選單(OK,NG,允收)</option><option value="OK">OK</option><option value="NG">NG</option><option value="允收">允收</option></select></td>
+              <td class="p-0.5"><select class="verified-select" data-ver="v4" onchange="handleVerifiedChange(this)"><option value="">下拉式選單(OK,NG,允收)</option><option value="OK">OK</option><option value="NG">NG</option><option value="允收">允收</option></select></td>
+              <td class="p-0.5"><select class="verified-select" data-ver="v5" onchange="handleVerifiedChange(this)"><option value="">下拉式選單(OK,NG,允收)</option><option value="OK">OK</option><option value="NG">NG</option><option value="允收">允收</option></select></td>
+              <td class="p-0.5"><select class="verified-select" data-ver="v6" onchange="handleVerifiedChange(this)"><option value="">下拉式選單(OK,NG,允收)</option><option value="OK">OK</option><option value="NG">NG</option><option value="允收">允收</option></select></td>
+              <td class="p-0.5"><select class="verified-select" data-ver="v7" onchange="handleVerifiedChange(this)"><option value="">下拉式選單(OK,NG,允收)</option><option value="OK">OK</option><option value="NG">NG</option><option value="允收">允收</option></select></td>
+              <td class="p-0.5"><select class="verified-select" data-ver="v8" onchange="handleVerifiedChange(this)"><option value="">下拉式選單(OK,NG,允收)</option><option value="OK">OK</option><option value="NG">NG</option><option value="允收">允收</option></select></td>
+              <td class="p-0.5"><select class="verified-select" data-ver="v9" onchange="handleVerifiedChange(this)"><option value="">下拉式選單(OK,NG,允收)</option><option value="OK">OK</option><option value="NG">NG</option><option value="允收">允收</option></select></td>
+              <td class="p-0.5"><select class="verified-select" data-ver="v10" onchange="handleVerifiedChange(this)"><option value="">下拉式選單(OK,NG,允收)</option><option value="OK">OK</option><option value="NG">NG</option><option value="允收">允收</option></select></td>
+            </tr>
+
+            <tr>
+              <td colspan="6" class="text-center text-xs font-medium py-1.5">Remark &nbsp;&nbsp;&nbsp;備註</td>
+              <td class="editable-footer-cell text-center text-xs" data-footer="rem1" ondblclick="editFooterCell(this)"></td>
+              <td class="editable-footer-cell text-center text-xs" data-footer="rem2" ondblclick="editFooterCell(this)"></td>
+              <td class="editable-footer-cell text-center text-xs" data-footer="rem3" ondblclick="editFooterCell(this)"></td>
+              <td class="editable-footer-cell text-center text-xs" data-footer="rem4" ondblclick="editFooterCell(this)"></td>
+              <td class="editable-footer-cell text-center text-xs" data-footer="rem5" ondblclick="editFooterCell(this)"></td>
+              <td class="editable-footer-cell text-center text-xs" data-footer="rem6" ondblclick="editFooterCell(this)"></td>
+              <td class="editable-footer-cell text-center text-xs" data-footer="rem7" ondblclick="editFooterCell(this)"></td>
+              <td class="editable-footer-cell text-center text-xs" data-footer="rem8" ondblclick="editFooterCell(this)"></td>
+              <td class="editable-footer-cell text-center text-xs" data-footer="rem9" ondblclick="editFooterCell(this)"></td>
+              <td class="editable-footer-cell text-center text-xs" data-footer="rem10" ondblclick="editFooterCell(this)"></td>
+            </tr>
+
+            <tr>
+              <td colspan="14" rowspan="3" class="editable-footer-cell align-top p-2 text-xs" data-footer="problemStatement" ondblclick="editFooterCell(this)" title="雙擊輸入問題說明">
+                <div class="font-bold text-center mb-2">問題說明 Problem Statement</div>
+                <div id="problem-statement-custom" class="text-center text-red-600 font-semibold py-6">自填</div>
+              </td>
+              <td class="text-right text-xs font-semibold whitespace-nowrap">合格數：</td>
+              <td class="editable-footer-cell text-center text-xs text-red-600 font-semibold" data-footer="passCount" ondblclick="editFooterCell(this)">自填</td>
+            </tr>
+
+            <tr>
+              <td class="text-right text-xs font-semibold whitespace-nowrap">不良數：</td>
+              <td class="editable-footer-cell text-center text-xs text-red-600 font-semibold" data-footer="failCount" ondblclick="editFooterCell(this)">自填</td>
+            </tr>
+
+            <tr>
+              <td class="text-right text-xs font-semibold whitespace-nowrap">特採數：</td>
+              <td class="editable-footer-cell text-center text-xs text-red-600 font-semibold" data-footer="concessionCount" ondblclick="editFooterCell(this)">自填</td>
+            </tr>
+
+            <tr>
+              <td colspan="16" class="text-[11px] font-semibold py-2 px-2 leading-relaxed">
+                (代碼)問題說明 Problem Statement:(A)尺寸未在規格內(Dimension out of specification) (B)氣孔/砂孔(Pin hole/Porosity) (C)裂痕(Crack) (D)刮痕/壓傷(Scratch/Dent)(E)外觀缺角(Appearance dent)/牙崩角(Thread of screw dent) (F)段差 (Segment difference) (G)毛邊(Burr) (H)髒污(Stain) (I)與圖不符(Not match with the drawing)(J)螺牙Gauge NG(Thread Ring Gauge/Thread Plug Gauge NG)(K)其他/敘述問題Others/Problem description)
+              </td>
+            </tr>
+          </tfoot>
         </table>
       </div>
     </main>
@@ -568,11 +645,11 @@
     let pdfDoc = null;
     let pdfFileName = "";
     let detectedTextItems = [];
+    let excludedBoxes = [];
     let balloons = [];
     let reportRows = [];
     let editingBalloonIndex = null;
 
-    // 附圖1表頭自填欄位資料
     let sheetMeta = {
       logoUrl: "",
       docNumber: "文件編號：P-19-04D",
@@ -588,6 +665,19 @@
       aql: "",
       rev2: "",
       concurredBy: ""
+    };
+
+    let sheetFooter = {
+      app1: "", app2: "", app3: "", app4: "", app5: "",
+      app6: "", app7: "", app8: "", app9: "", app10: "",
+      v1: "", v2: "", v3: "", v4: "", v5: "",
+      v6: "", v7: "", v8: "", v9: "", v10: "",
+      rem1: "", rem2: "", rem3: "", rem4: "", rem5: "",
+      rem6: "", rem7: "", rem8: "", rem9: "", rem10: "",
+      problemStatement: "",
+      passCount: "",
+      failCount: "",
+      concessionCount: ""
     };
 
     const MIN_DISPLAY_ROWS = 18;
@@ -668,6 +758,7 @@
         if (!sheetMeta.inspectedBy) sheetMeta.inspectedBy = userRealName;
         if (!sheetMeta.dateTime) sheetMeta.dateTime = new Date().toLocaleDateString("zh-TW");
         renderSheetMeta();
+        renderSheetFooter();
         renderReportTable();
 
         authScreen.classList.add("hidden");
@@ -708,6 +799,7 @@
         balloons: balloons,
         reportRows: reportRows,
         sheetMeta: sheetMeta,
+        sheetFooter: sheetFooter,
         lastSaved: nowStr,
         updatedAt: serverTimestamp()
       };
@@ -737,12 +829,16 @@
         if (data.sheetMeta) {
           sheetMeta = { ...sheetMeta, ...data.sheetMeta };
         }
+        if (data.sheetFooter) {
+          sheetFooter = { ...sheetFooter, ...data.sheetFooter };
+        }
         balloons = Array.isArray(data.balloons) ? data.balloons : [];
         reportRows = Array.isArray(data.reportRows) ? data.reportRows : [];
         if (balloons.length > 0 && reportRows.length === 0) {
           syncBalloonsToReport();
         }
         renderSheetMeta();
+        renderSheetFooter();
         renderBalloons();
         renderReportTable();
         isRemoteSyncing = false;
@@ -778,6 +874,7 @@
         n1.className = "px-3.5 py-1.5 rounded-md text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5";
         syncBalloonsToReport();
         renderSheetMeta();
+        renderSheetFooter();
         renderReportTable();
       }
     };
@@ -788,7 +885,7 @@
       saveToFirebase();
     };
 
-    // ==================== 附圖 1 表頭欄位雙擊編輯 ====================
+    // ==================== 表頭與表尾編輯 ====================
     function renderSheetMeta() {
       const logoImg = document.getElementById("sheet-logo-img");
       const logoPlaceholder = document.getElementById("logo-placeholder");
@@ -808,6 +905,106 @@
         td.textContent = sheetMeta[key] || "";
       });
     }
+
+    function renderSheetFooter() {
+      document.querySelectorAll(".editable-footer-cell[data-footer]").forEach((td) => {
+        const key = td.getAttribute("data-footer");
+        const val = sheetFooter[key] || "";
+
+        if (key === "problemStatement") {
+          const customDiv = td.querySelector("#problem-statement-custom");
+          if (customDiv) {
+            customDiv.textContent = val || "自填";
+            customDiv.className = val
+              ? "text-left text-black font-normal whitespace-pre-wrap py-2"
+              : "text-center text-red-600 font-semibold py-6";
+          }
+        } else if (key === "passCount" || key === "failCount" || key === "concessionCount") {
+          td.textContent = val || "自填";
+          td.className = val
+            ? "editable-footer-cell text-center text-xs text-black font-semibold"
+            : "editable-footer-cell text-center text-xs text-red-600 font-semibold";
+        } else {
+          td.textContent = val;
+        }
+      });
+
+      document.querySelectorAll("select.verified-select[data-ver]").forEach((sel) => {
+        const key = sel.getAttribute("data-ver");
+        const val = sheetFooter[key] || "";
+        sel.value = val;
+        if (val) {
+          sel.classList.add("has-value");
+        } else {
+          sel.classList.remove("has-value");
+        }
+      });
+    }
+
+    window.handleVerifiedChange = (sel) => {
+      const key = sel.getAttribute("data-ver");
+      sheetFooter[key] = sel.value;
+      if (sel.value) {
+        sel.classList.add("has-value");
+      } else {
+        sel.classList.remove("has-value");
+      }
+      saveToFirebase();
+    };
+
+    window.editFooterCell = (td) => {
+      if (td.querySelector("input, textarea")) return;
+      const key = td.getAttribute("data-footer");
+      const cur = sheetFooter[key] || "";
+
+      if (key === "problemStatement") {
+        const textarea = document.createElement("textarea");
+        textarea.className = "w-full p-2 border border-blue-600 rounded text-xs text-black bg-white outline-none";
+        textarea.rows = 4;
+        textarea.value = cur;
+        td.innerHTML = "";
+        td.appendChild(textarea);
+        textarea.focus();
+
+        const commitArea = () => {
+          sheetFooter[key] = textarea.value.trim();
+          td.innerHTML = `
+            <div class="font-bold text-center mb-2">問題說明 Problem Statement</div>
+            <div id="problem-statement-custom" class="text-center text-red-600 font-semibold py-6">自填</div>
+          `;
+          renderSheetFooter();
+          saveToFirebase();
+        };
+
+        textarea.addEventListener("blur", commitArea);
+        textarea.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            renderSheetFooter();
+          }
+        });
+        return;
+      }
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.className = "cell-input text-center";
+      input.value = cur;
+      td.textContent = "";
+      td.appendChild(input);
+      input.focus();
+      input.select();
+
+      const commit = () => {
+        sheetFooter[key] = input.value.trim();
+        renderSheetFooter();
+        saveToFirebase();
+      };
+      input.addEventListener("blur", commit);
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") input.blur();
+        if (e.key === "Escape") renderSheetFooter();
+      });
+    };
 
     window.editLogoUrl = () => {
       const url = prompt("請貼上公司 Logo 圖片網址 (URL)，留空則清除：", sheetMeta.logoUrl || "");
@@ -867,13 +1064,14 @@
       });
     };
 
-    // ==================== 頁面一：PDF 匯入、排除備註框、高解析度 OCR ====================
+    // ==================== 頁面一：PDF 匯入、框框偵測、高解析度 OCR ====================
     window.handlePdfUpload = async (event) => {
       const file = event.target.files[0];
       if (!file) return;
 
       pdfFileName = file.name;
       detectedTextItems = [];
+      excludedBoxes = [];
       document.getElementById("pdf-filename-display").textContent = `已載入圖檔：${pdfFileName}`;
       if (!sheetMeta.partNo) {
         sheetMeta.partNo = pdfFileName.replace(/\.pdf$/i, "");
@@ -898,10 +1096,127 @@
 
       await page.render({ canvasContext: context, viewport }).promise;
 
+      excludedBoxes = detectDrawingFramesFromCanvas(canvas);
+
       const textContent = await page.getTextContent();
       detectedTextItems = extractDimensionTextItems(textContent, viewport);
       saveToFirebase();
     };
+
+    function detectDrawingFramesFromCanvas(canvas) {
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      if (w < 50 || h < 50) return [];
+
+      const imgData = ctx.getImageData(0, 0, w, h).data;
+      const isDark = (x, y) => {
+        const idx = (y * w + x) * 4;
+        const gray = 0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2];
+        return gray < 150;
+      };
+
+      const stepX = Math.max(2, Math.floor(w / 240));
+      const stepY = Math.max(2, Math.floor(h / 240));
+      const hLines = [];
+      const vLines = [];
+
+      for (let y = 0; y < h; y += stepY) {
+        let runStart = null;
+        for (let x = 0; x < w; x += stepX) {
+          if (isDark(x, y)) {
+            if (runStart === null) runStart = x;
+          } else if (runStart !== null) {
+            const lenPct = ((x - runStart) / w) * 100;
+            if (lenPct >= 10) {
+              hLines.push({
+                x1Pct: (runStart / w) * 100,
+                x2Pct: (x / w) * 100,
+                yPct: (y / h) * 100
+              });
+            }
+            runStart = null;
+          }
+        }
+        if (runStart !== null) {
+          const lenPct = ((w - runStart) / w) * 100;
+          if (lenPct >= 10) {
+            hLines.push({
+              x1Pct: (runStart / w) * 100,
+              x2Pct: 100,
+              yPct: (y / h) * 100
+            });
+          }
+        }
+      }
+
+      for (let x = 0; x < w; x += stepX) {
+        let runStart = null;
+        for (let y = 0; y < h; y += stepY) {
+          if (isDark(x, y)) {
+            if (runStart === null) runStart = y;
+          } else if (runStart !== null) {
+            const lenPct = ((y - runStart) / h) * 100;
+            if (lenPct >= 6) {
+              vLines.push({
+                xPct: (x / w) * 100,
+                y1Pct: (runStart / h) * 100,
+                y2Pct: (y / h) * 100
+              });
+            }
+            runStart = null;
+          }
+        }
+        if (runStart !== null) {
+          const lenPct = ((h - runStart) / h) * 100;
+          if (lenPct >= 6) {
+            vLines.push({
+              xPct: (x / w) * 100,
+              y1Pct: (runStart / h) * 100,
+              y2Pct: 100
+            });
+          }
+        }
+      }
+
+      const boxes = [];
+      for (let i = 0; i < hLines.length; i++) {
+        for (let j = i + 1; j < hLines.length; j++) {
+          const top = hLines[i].yPct < hLines[j].yPct ? hLines[i] : hLines[j];
+          const bot = hLines[i].yPct < hLines[j].yPct ? hLines[j] : hLines[i];
+          const boxH = bot.yPct - top.yPct;
+          if (boxH < 3.5 || boxH > 45) continue;
+
+          const overlapX1 = Math.max(top.x1Pct, bot.x1Pct);
+          const overlapX2 = Math.min(top.x2Pct, bot.x2Pct);
+          if (overlapX2 - overlapX1 < 10) continue;
+
+          const leftV = vLines.find(
+            (v) =>
+              Math.abs(v.xPct - overlapX1) < 2.2 &&
+              v.y1Pct <= top.yPct + 2.5 &&
+              v.y2Pct >= bot.yPct - 2.5
+          );
+          const rightV = vLines.find(
+            (v) =>
+              Math.abs(v.xPct - overlapX2) < 2.2 &&
+              v.y1Pct <= top.yPct + 2.5 &&
+              v.y2Pct >= bot.yPct - 2.5
+          );
+
+          if (leftV && rightV) {
+            boxes.push({
+              xMin: overlapX1 - 0.5,
+              xMax: overlapX2 + 0.5,
+              yMin: top.yPct - 0.5,
+              yMax: bot.yPct + 0.5
+            });
+          }
+        }
+      }
+
+      return boxes;
+    }
 
     function extractDimensionTextItems(textContent, viewport) {
       const rawItems = [];
@@ -945,6 +1260,10 @@
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, offCanvas.width, offCanvas.height);
       await page.render({ canvasContext: ctx, viewport }).promise;
+
+      if (excludedBoxes.length === 0) {
+        excludedBoxes = detectDrawingFramesFromCanvas(offCanvas);
+      }
 
       const imgData = ctx.getImageData(0, 0, offCanvas.width, offCanvas.height);
       const data = imgData.data;
@@ -1001,45 +1320,59 @@
       }
 
       const filtered = mergeAndFilterDimensionWords(rawWords);
-      badge.textContent = `OCR 完成，偵測到 ${filtered.length} 個尺寸（已排除備註框）`;
+      badge.textContent = `OCR 完成，偵測到 ${filtered.length} 個尺寸（已排除框框內項目）`;
       setTimeout(() => badge.classList.add("hidden"), 4500);
       return filtered;
     }
 
-    /**
-     * 3a. 工程圖備註位置框框內，不自動標記球標
-     * 動態偵測圖面上的 NOTES 標題與備註清單邊界，加上標題欄/版次框邊界，完整排除備註框內所有項目
-     */
-    function detectNotesBoundingBoxes(mergedItems) {
-      const boxes = [
-        // 預設工程圖右下角標題欄 / 公差框 / 備註框常見區域
-        { xMin: 55, xMax: 100, yMin: 74, yMax: 100 }
-      ];
+    function detectAllExcludedBoxes(mergedItems) {
+      const boxes = [...excludedBoxes];
 
-      // 動態尋找圖面上的 "NOTES" 或 "NOTE:" 位置，將其下方同欄的整個備註清單框框列入排除區
       for (const item of mergedItems) {
-        if (/^(NOTES?|GENERAL\s+NOTES?)\s*:?$/i.test(item.str.trim())) {
+        if (/(GENERAL\s+NOTES?|NOTES?)\s*:?$/i.test(item.str.trim())) {
           boxes.push({
             xMin: Math.max(0, item.xPct - 3),
-            xMax: Math.min(100, item.xPct + 48),
-            yMin: Math.max(0, item.yPct - 2.5),
+            xMax: Math.min(100, item.xPct + 60),
+            yMin: Math.max(0, item.yPct - 3),
+            yMax: Math.min(100, item.yPct + 35)
+          });
+        }
+        if (/(GD&T|形位公差|關鍵檢驗特性)/i.test(item.str.trim())) {
+          boxes.push({
+            xMin: Math.max(0, item.xPct - 3),
+            xMax: Math.min(100, item.xPct + 55),
+            yMin: Math.max(0, item.yPct - 3),
+            yMax: Math.min(100, item.yPct + 35)
+          });
+        }
+        if (/(零件名稱|圖面編號|材質規格|量測設備|STEPPED LOCATING BLOCK|DWG-CNC)/i.test(item.str.trim())) {
+          boxes.push({
+            xMin: Math.max(0, item.xPct - 5),
+            xMax: 100,
+            yMin: Math.max(0, item.yPct - 4),
             yMax: 100
           });
         }
       }
+
       return boxes;
     }
 
-    function isInsideExcludedBox(item, boxes) {
-      // 條列式備註特徵（例如 "1. BREAK ALL...", "2. SHRINK FIT...", "3. BAG AND TAG..."）
-      if (/^\d{1,2}\.\s*[A-Z]{2,}/.test(item.str)) return true;
+    function isInsideAnyBox(item, boxes) {
+      const centerX = item.xPct + item.wPct / 2;
+      const centerY = item.yPct - item.hPct / 2;
+
+      if (/^\d{1,2}\.\s*/.test(item.str)) return true;
+      if (/(ISO\s*2768|Ra\s*\d|\+\/-?\s*0\.\d+\s*°|陽極氧化|去毛刺|平面度|垂直度|位置度|未註明倒角|C0\.5)/i.test(item.str)) {
+        return true;
+      }
 
       for (const box of boxes) {
         if (
-          item.xPct >= box.xMin &&
-          item.xPct <= box.xMax &&
-          item.yPct >= box.yMin &&
-          item.yPct <= box.yMax
+          centerX >= box.xMin &&
+          centerX <= box.xMax &&
+          centerY >= box.yMin &&
+          centerY <= box.yMax
         ) {
           return true;
         }
@@ -1068,7 +1401,7 @@
         }
       }
 
-      const excludedBoxes = detectNotesBoundingBoxes(merged);
+      const boxesToExclude = detectAllExcludedBoxes(merged);
 
       const excludeKeywords = /^(NOTES|SECTION|DETAIL|SCALE|REV|DATE|APPROV|PROTOTYPE|CONFIDENTIAL|SHEET|SIZE|DWG|PART|MATERIAL|DESCRIPTION|QTY|ITEM|SEE|NOTE|TOOL|PATH|ALL|AROUND|FINISH|MACHINING|APERTURE|VACUUM|SPECIAL|HANDLING|REQUIRED|TUNGSTEN|PURE|BASEPLATE|VSEA|MAX|MIN|THRU|BREAK|DO|NOT|FROM|NICKS|FREE|CONTAMINANTS|OPERATIONS|SHRINK|FIT|USING|INTO|SHOWN|BAG|TAG|WITH|LATEST|VENDOR|MECHANICAL|ENGRAVE|HIGH|LETTERING|APPROXIMATELY|WHERE|BALL|ENDMILL|CUTTER)$/i;
       const dimensionRegex = /(\d+\.\d+|\.\d{2,4}|\b\d{3,4}\b|[Øø]\s*\.?\d+|R\s*\.?\d+|\d+\s*°|[2-5]\s*[xX]\s*\.?\d+)/;
@@ -1078,8 +1411,7 @@
         if (!clean || clean.length < 2) return false;
         item.str = clean;
 
-        // 排除工程圖備註框框內項目
-        if (isInsideExcludedBox(item, excludedBoxes)) return false;
+        if (isInsideAnyBox(item, boxesToExclude)) return false;
 
         if (excludeKeywords.test(clean)) return false;
         if (/^[1-9]\.$/.test(clean)) return false;
@@ -1088,19 +1420,13 @@
       });
     }
 
-    /**
-     * 3c. 附圖 2 球標順序：
-     * 假想圖面為四個象限，由第二象限最左上角往下到第三象限（第 1 垂直帶 1→2→3），
-     * 依此類推往右標示球標（第 2 垂直帶 4→5→6、第 3 垂直帶 7→8→9、第 4 垂直帶 10→11→12...）
-     */
     function sortByAttach2VerticalBands(items) {
-      const bandWidth = 22; // 將圖面由左至右劃分為垂直帶（每帶約 22% 寬度，涵蓋 II→III 象限及往右各帶）
+      const bandWidth = 22;
       return [...items].sort((a, b) => {
         const bandA = Math.floor(a.xPct / bandWidth);
         const bandB = Math.floor(b.xPct / bandWidth);
         if (bandA !== bandB) return bandA - bandB;
 
-        // 同一垂直帶內由上往下（Y 軸由小到大）
         if (Math.abs(a.yPct - b.yPct) > 1.8) {
           return a.yPct - b.yPct;
         }
@@ -1108,7 +1434,6 @@
       });
     }
 
-    // ==================== 3b. 當刪除或新增球標，所有球標自動重新依序編碼 ====================
     function renumberAllBalloons() {
       let currentMain = 1;
       let prevOldMain = null;
@@ -1145,7 +1470,7 @@
       const btn = document.getElementById("btn-auto-balloon");
       const origHtml = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>正在搜尋尺寸並排除備註框...</span>';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>正在辨識尺寸並排除框框內區域...</span>';
 
       try {
         if (forceRescan || detectedTextItems.length === 0) {
@@ -1204,20 +1529,35 @@
       }
     };
 
+    /**
+     * 只要有球標，自動代入：
+     * - 欄位二 (feature)："distance"（可雙擊修改）
+     * - 欄位四 (Tolerance + / -)："+0.005"、"-0.005"（可雙擊修改）
+     * - 欄位五 (Measuring Equipment)："CMM"（可雙擊修改）
+     */
     function syncBalloonsToReport() {
       const oldById = new Map(reportRows.filter((r) => r.balloonId).map((r) => [r.balloonId, r]));
       const oldByItemNo = new Map(reportRows.map((r) => [String(r.itemNo), r]));
 
       reportRows = balloons.map((b) => {
         const existing = oldById.get(b.id) || oldByItemNo.get(String(b.label));
+        const hasBalloon = String(b.label ?? "").trim() !== "";
         return {
           balloonId: b.id,
           itemNo: String(b.label),
-          feature: existing && existing.feature ? existing.feature : "",
+          feature: existing && existing.feature !== undefined && existing.feature !== ""
+            ? existing.feature
+            : (hasBalloon ? "distance" : ""),
           spec: b.specText || (existing ? existing.spec : ""),
-          tolPlus: existing ? existing.tolPlus : "",
-          tolMinus: existing ? existing.tolMinus : "",
-          equipment: existing ? existing.equipment : "",
+          tolPlus: existing && existing.tolPlus !== undefined && existing.tolPlus !== ""
+            ? existing.tolPlus
+            : (hasBalloon ? "+0.005" : ""),
+          tolMinus: existing && existing.tolMinus !== undefined && existing.tolMinus !== ""
+            ? existing.tolMinus
+            : (hasBalloon ? "-0.005" : ""),
+          equipment: existing && existing.equipment !== undefined && existing.equipment !== ""
+            ? existing.equipment
+            : (hasBalloon ? "CMM" : ""),
           m1: existing ? (existing.m1 ?? "") : "",
           m2: existing ? (existing.m2 ?? "") : "",
           m3: existing ? (existing.m3 ?? "") : "",
@@ -1264,7 +1604,6 @@
         specText: nearestSpec
       });
 
-      // 新增球標後自動重新依序編碼
       renumberAllBalloons();
       syncBalloonsToReport();
       renderBalloons();
@@ -1309,6 +1648,10 @@
       if (matchedRow) {
         matchedRow.itemNo = newLabel;
         matchedRow.spec = newSpec;
+        if (!matchedRow.feature) matchedRow.feature = "distance";
+        if (!matchedRow.tolPlus) matchedRow.tolPlus = "+0.005";
+        if (!matchedRow.tolMinus) matchedRow.tolMinus = "-0.005";
+        if (!matchedRow.equipment) matchedRow.equipment = "CMM";
       }
 
       closeBalloonEditModal();
@@ -1417,7 +1760,6 @@
 
     function deleteBalloon(index) {
       balloons.splice(index, 1);
-      // 刪除球標後自動重新依序編碼
       renumberAllBalloons();
       syncBalloonsToReport();
       renderBalloons();
@@ -1484,7 +1826,7 @@
       pdf.save(outName);
     };
 
-    // ==================== 頁面二：自動報表系統（1:1 附圖 1） ====================
+    // ==================== 頁面二：自動報表系統 ====================
     function renderReportTable() {
       const tbody = document.getElementById("qc-report-tbody");
       const fields = [
@@ -1498,10 +1840,19 @@
       for (let rIdx = 0; rIdx < totalRowsToRender; rIdx++) {
         const tr = document.createElement("tr");
         const rowData = reportRows[rIdx] || null;
+        const hasItem = rowData && String(rowData.itemNo ?? "").trim() !== "";
 
         fields.forEach((field) => {
           const td = document.createElement("td");
           td.className = "data-cell";
+
+          let displayVal = rowData ? (rowData[field] ?? "") : "";
+          if (hasItem && displayVal === "") {
+            if (field === "feature") displayVal = "distance";
+            else if (field === "tolPlus") displayVal = "+0.005";
+            else if (field === "tolMinus") displayVal = "-0.005";
+            else if (field === "equipment") displayVal = "CMM";
+          }
 
           if (field === "itemNo") {
             td.className += " text-center font-bold text-red-600";
@@ -1511,7 +1862,7 @@
             td.className += " text-center";
           }
 
-          td.textContent = rowData ? (rowData[field] ?? "") : "";
+          td.textContent = displayVal;
           td.title = "雙擊修改內容";
 
           td.addEventListener("dblclick", () => {
@@ -1530,7 +1881,7 @@
               });
             }
 
-            const currentVal = reportRows[rIdx][field] ?? "";
+            const currentVal = td.textContent;
             const input = document.createElement("input");
             input.type = "text";
             input.className = "cell-input text-center";
@@ -1570,11 +1921,11 @@
       reportRows.push({
         balloonId: "",
         itemNo: String(nextNo),
-        feature: "",
+        feature: "distance",
         spec: "",
-        tolPlus: "",
-        tolMinus: "",
-        equipment: "",
+        tolPlus: "+0.005",
+        tolMinus: "-0.005",
+        equipment: "CMM",
         m1: "", m2: "", m3: "", m4: "", m5: "",
         m6: "", m7: "", m8: "", m9: "", m10: ""
       });
@@ -1582,7 +1933,7 @@
       saveToFirebase();
     };
 
-    // ==================== 2. 頁面二新增匯入 Excel 功能 ====================
+    // ==================== 匯入 Excel 量測值 ====================
     window.handleImportExcel = async (event) => {
       const file = event.target.files[0];
       if (!file) return;
@@ -1598,7 +1949,6 @@
           return;
         }
 
-        // 自動尋找包含 Item # / 編號 的標題列
         let headerRowIdx = -1;
         let itemColIdx = -1;
 
@@ -1619,12 +1969,11 @@
           return;
         }
 
-        // 辨識標題列與下一列（支援雙層表頭 Meas.(1) / 量測值 (1)）
         const headerRow1 = rows[headerRowIdx].map((c) => String(c).trim());
         const headerRow2 = (rows[headerRowIdx + 1] || []).map((c) => String(c).trim());
         const combinedHeaders = headerRow1.map((h1, idx) => `${h1} ${headerRow2[idx] || ""}`.trim());
 
-        const measColMap = {}; // { m1: colIndex, m2: colIndex, ... }
+        const measColMap = {};
         let featureColIdx = -1;
         let specColIdx = -1;
         let tolPlusColIdx = -1;
@@ -1639,7 +1988,6 @@
           else if (/\+\s*tol|上限/i.test(h)) tolPlusColIdx = cIdx;
           else if (/-\s*tol|下限/i.test(h)) tolMinusColIdx = cIdx;
 
-          // 匹配 Meas.(1)~Meas.(10) 或 量測值 (1)~(10) 或 Sample 1~10
           const mMatch = h.match(/(?:meas\.?|量測值|sample)\s*\(?(\d{1,2})\)?/i);
           if (mMatch) {
             const num = parseInt(mMatch[1], 10);
@@ -1649,7 +1997,6 @@
           }
         });
 
-        // 若標題沒有明確寫 Meas.(1)~(10)，自動將 Measuring Equipment 右側連續 10 欄對應為 m1~m10
         if (Object.keys(measColMap).length === 0) {
           const startCol = equipColIdx !== -1 ? equipColIdx + 1 : itemColIdx + 5;
           for (let i = 1; i <= 10; i++) {
@@ -1659,7 +2006,6 @@
           }
         }
 
-        // 建立現有報表列索引表（依 Item # 編號對應）
         const reportMap = new Map();
         reportRows.forEach((r) => {
           if (r.itemNo !== undefined && r.itemNo !== null && String(r.itemNo).trim() !== "") {
@@ -1720,10 +2066,39 @@
           "Meas.(1) 量測值 (1)", "Meas.(2) 量測值 (2)", "Meas.(3) 量測值 (3)", "Meas.(4) 量測值 (4)", "Meas.(5) 量測值 (5)",
           "Meas.(6) 量測值 (6)", "Meas.(7) 量測值 (7)", "Meas.(8) 量測值 (8)", "Meas.(9) 量測值 (9)", "Meas.(10) 量測值 (10)"
         ],
-        ...rowsToExport.map((r) => [
-          r.itemNo, r.feature, r.spec, r.tolPlus, r.tolMinus, r.equipment,
-          r.m1, r.m2, r.m3, r.m4, r.m5, r.m6, r.m7, r.m8, r.m9, r.m10
-        ])
+        ...rowsToExport.map((r) => {
+          const hasItem = String(r.itemNo ?? "").trim() !== "";
+          return [
+            r.itemNo,
+            r.feature || (hasItem ? "distance" : ""),
+            r.spec,
+            r.tolPlus || (hasItem ? "+0.005" : ""),
+            r.tolMinus || (hasItem ? "-0.005" : ""),
+            r.equipment || (hasItem ? "CMM" : ""),
+            r.m1, r.m2, r.m3, r.m4, r.m5, r.m6, r.m7, r.m8, r.m9, r.m10
+          ];
+        }),
+        [
+          "Appearance Inspection 外觀檢查", "", "Appearance Inspection Specification 外觀檢查規範",
+          "Visual Inspection 目視檢", "", "",
+          sheetFooter.app1, sheetFooter.app2, sheetFooter.app3, sheetFooter.app4, sheetFooter.app5,
+          sheetFooter.app6, sheetFooter.app7, sheetFooter.app8, sheetFooter.app9, sheetFooter.app10
+        ],
+        [
+          "Verified 允收判定", "", "", "", "", "",
+          sheetFooter.v1, sheetFooter.v2, sheetFooter.v3, sheetFooter.v4, sheetFooter.v5,
+          sheetFooter.v6, sheetFooter.v7, sheetFooter.v8, sheetFooter.v9, sheetFooter.v10
+        ],
+        [
+          "Remark 備註", "", "", "", "", "",
+          sheetFooter.rem1, sheetFooter.rem2, sheetFooter.rem3, sheetFooter.rem4, sheetFooter.rem5,
+          sheetFooter.rem6, sheetFooter.rem7, sheetFooter.rem8, sheetFooter.rem9, sheetFooter.rem10
+        ],
+        [
+          "問題說明 Problem Statement", "", "", "", "", "", "", "", "", "", "", "", "", "",
+          `合格數:${sheetFooter.passCount || ""} / 不良數:${sheetFooter.failCount || ""} / 特採數:${sheetFooter.concessionCount || ""}`,
+          sheetFooter.problemStatement || ""
+        ]
       ];
 
       const wb = XLSX.utils.book_new();
@@ -1776,8 +2151,8 @@
       pdf.save(`${fileNameBase}_Inspection_Plan.pdf`);
     };
 
-    // 初始化空白表格列
     renderSheetMeta();
+    renderSheetFooter();
     renderReportTable();
   </script>
 </body>
