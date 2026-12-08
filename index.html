@@ -29,21 +29,21 @@
       font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif;
       background-color: #f1f5f9;
     }
-    /* 球標樣式 */
+    /* 球標樣式：白底、紅色外框、紅色文字 */
     .balloon-marker {
       position: absolute;
       width: 28px;
       height: 28px;
       border-radius: 50%;
-      background-color: #ef4444;
-      color: #ffffff;
-      font-weight: 700;
+      background-color: rgba(255, 255, 255, 0.92);
+      color: #dc2626;
+      font-weight: 800;
       font-size: 11px;
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 2px solid #ffffff;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      border: 2px solid #dc2626;
+      box-shadow: 0 2px 5px rgba(220, 38, 38, 0.28);
       cursor: grab;
       user-select: none;
       transform: translate(-50%, -50%);
@@ -51,8 +51,8 @@
       transition: transform 0.08s ease, background-color 0.15s;
     }
     .balloon-marker:hover {
-      background-color: #dc2626;
-      transform: translate(-50%, -50%) scale(1.12);
+      background-color: #fef2f2;
+      transform: translate(-50%, -50%) scale(1.15);
       z-index: 30;
     }
     .balloon-marker:active {
@@ -65,14 +65,14 @@
       width: 15px;
       height: 15px;
       border-radius: 50%;
-      background-color: #1e293b;
-      color: #fff;
+      background-color: #dc2626;
+      color: #ffffff;
       font-size: 10px;
-      line-height: 14px;
+      line-height: 13px;
       text-align: center;
       display: none;
       cursor: pointer;
-      border: 1px solid #fff;
+      border: 1px solid #ffffff;
     }
     .balloon-marker:hover .balloon-delete-btn {
       display: block;
@@ -160,6 +160,44 @@
     </div>
   </div>
 
+  <!-- ==================== 球標雙擊編輯彈窗 ==================== -->
+  <div id="balloon-edit-modal" class="hidden fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-4" onclick="closeBalloonEditModal()">
+    <div class="bg-white rounded-xl shadow-2xl max-w-sm w-full p-6 border border-slate-200" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-pen-to-square text-red-600"></i>
+          <span>編輯球標內容</span>
+        </h3>
+        <button onclick="closeBalloonEditModal()" class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+      </div>
+
+      <div class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">球標編號 (Item #)</label>
+          <input type="text" id="edit-balloon-label"
+            class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-bold text-red-600 focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">對應規格文字 (Specification)</label>
+          <input type="text" id="edit-balloon-spec" placeholder="例如：4X Ø.125 THRU 或 1.450±.002"
+            class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 mt-5">
+        <button onclick="closeBalloonEditModal()"
+          class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+          取消
+        </button>
+        <button onclick="saveBalloonEdit()"
+          class="px-4 py-2 rounded-lg text-xs font-semibold bg-red-600 hover:bg-red-700 text-white shadow transition">
+          確認修改
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== 2. 主系統畫面（未登入隱藏） ==================== -->
   <div id="main-app" class="hidden flex-1 flex flex-col">
     
@@ -168,7 +206,7 @@
       <div class="max-w-[1600px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-4">
           <div class="flex items-center gap-2">
-            <i class="fa-solid fa-bullseye text-blue-400 text-xl"></i>
+            <i class="fa-solid fa-bullseye text-red-400 text-xl"></i>
             <span class="font-bold text-base tracking-wide">QC 球標與報表系統</span>
           </div>
 
@@ -219,10 +257,17 @@
             <input type="file" id="pdf-upload-input" accept="application/pdf" class="hidden" onchange="handlePdfUpload(event)" />
           </label>
 
-          <button onclick="autoGenerateBalloons()" id="btn-auto-balloon"
+          <button onclick="autoGenerateBalloons(false)" id="btn-auto-balloon"
             class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 shadow-sm transition">
             <i class="fa-solid fa-wand-magic-sparkles"></i>
             <span>2. 一鍵產生球標 (左上→右下)</span>
+          </button>
+
+          <button onclick="autoGenerateBalloons(true)" id="btn-rescan-ocr"
+            class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition"
+            title="強制以高解析度二值化影像重新執行 OCR 辨識">
+            <i class="fa-solid fa-rotate"></i>
+            <span>重新高解析度辨識</span>
           </button>
 
           <button onclick="clearAllBalloons()"
@@ -248,10 +293,9 @@
       <div class="bg-blue-50 border border-blue-200 text-blue-800 px-4 py-2 rounded-lg text-xs flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-4">
           <span><i class="fa-solid fa-circle-info mr-1"></i><strong>操作說明：</strong></span>
-          <span>• 「一鍵產生球標」支援內嵌文字層與掃描圖檔 OCR 自動辨識數字（支援 <code>2X~5X</code> 展開為 <code>4.1, 4.2...</code>）並同步報表。</span>
-          <span>• <strong>點擊圖面任意位置</strong>可手動新增球標；<strong>拖曳球標</strong>可移動位置；滑鼠移至球標點擊 <strong>×</strong> 可刪除。</span>
+          <span>• <strong>點擊圖面</strong>新增球標；<strong>拖曳</strong>移動位置；<strong>雙擊球標</strong>修改編號與規格；點擊 <strong>×</strong> 刪除。</span>
         </div>
-        <div class="font-semibold text-blue-900">
+        <div class="font-semibold text-red-600">
           目前球標總數：<span id="balloon-total-text">0</span> 顆
         </div>
       </div>
@@ -266,7 +310,7 @@
         <div id="pdf-empty-state" class="my-auto text-center text-slate-500 py-20">
           <i class="fa-regular fa-file-pdf text-6xl text-slate-400 mb-4"></i>
           <p class="text-base font-semibold text-slate-600">請點擊上方「匯入工程圖 PDF」按鈕載入圖面</p>
-          <p class="text-xs text-slate-400 mt-1">支援自動辨識尺寸文字座標、掃描圖檔 OCR、倍數展開 (2X/3X/4X/5X) 與手動點擊加標</p>
+          <p class="text-xs text-slate-400 mt-1">支援高解析度 OCR 尺寸辨識、倍數展開 (2X/3X/4X/5X) 與手動點擊加標</p>
         </div>
       </div>
     </main>
@@ -285,6 +329,12 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="forceSyncFromPage1()"
+            class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-arrows-rotate"></i>
+            <span>同步頁面一球標</span>
+          </button>
+
           <button onclick="addEmptyReportRow()"
             class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
             <i class="fa-solid fa-plus"></i>
@@ -418,6 +468,7 @@
     let reportRows = [];
     let canvasWidth = 0;
     let canvasHeight = 0;
+    let editingBalloonIndex = null;
 
     // ==================== 驗證與連線狀態監聽 ====================
     window.switchAuthMode = (mode) => {
@@ -561,6 +612,9 @@
         }
         balloons = Array.isArray(data.balloons) ? data.balloons : [];
         reportRows = Array.isArray(data.reportRows) ? data.reportRows : [];
+        if (balloons.length > 0 && reportRows.length === 0) {
+          syncBalloonsToReport();
+        }
         renderBalloons();
         renderReportTable();
         isRemoteSyncing = false;
@@ -577,6 +631,7 @@
       return `${y}-${m}-${d} ${hh}:${mm}:${ss}`;
     }
 
+    // ==================== 頁面切換 ====================
     window.switchPage = (page) => {
       const p1 = document.getElementById("page1-container");
       const p2 = document.getElementById("page2-container");
@@ -593,11 +648,18 @@
         p2.classList.remove("hidden");
         n2.className = "px-3.5 py-1.5 rounded-md text-xs font-semibold bg-blue-600 text-white transition flex items-center gap-1.5";
         n1.className = "px-3.5 py-1.5 rounded-md text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5";
+        syncBalloonsToReport();
         renderReportTable();
       }
     };
 
-    // ==================== 頁面一：PDF 匯入與文字/OCR 座標解析 ====================
+    window.forceSyncFromPage1 = () => {
+      syncBalloonsToReport();
+      renderReportTable();
+      saveToFirebase();
+    };
+
+    // ==================== 頁面一：PDF 匯入與高解析度 OCR 座標解析 ====================
     window.handlePdfUpload = async (event) => {
       const file = event.target.files[0];
       if (!file) return;
@@ -648,102 +710,132 @@
         const xPct = (x / viewport.width) * 100;
         const yPct = (y / viewport.height) * 100;
         if (xPct < 2.5 || xPct > 97.5 || yPct < 2.5 || yPct > 97.5) continue;
-        if (xPct > 55 && yPct > 76) continue;
+        if (xPct > 56 && yPct > 77) continue;
 
         rawItems.push({
           str,
-          x,
-          y,
-          width,
-          height: fontHeight,
           xPct,
-          yPct
+          yPct,
+          wPct: (width / viewport.width) * 100,
+          hPct: (fontHeight / viewport.height) * 100
         });
       }
 
-      rawItems.sort((a, b) => (Math.abs(a.y - b.y) < 6 ? a.x - b.x : a.y - b.y));
+      return mergeAndFilterDimensionWords(rawItems);
+    }
+
+    async function buildHighResOcrCanvas() {
+      const page = await pdfDoc.getPage(1);
+      const ocrScale = 2.8;
+      const viewport = page.getViewport({ scale: ocrScale });
+
+      const offCanvas = document.createElement("canvas");
+      offCanvas.width = viewport.width;
+      offCanvas.height = viewport.height;
+      const ctx = offCanvas.getContext("2d");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, offCanvas.width, offCanvas.height);
+      await page.render({ canvasContext: ctx, viewport }).promise;
+
+      const imgData = ctx.getImageData(0, 0, offCanvas.width, offCanvas.height);
+      const data = imgData.data;
+      for (let i = 0; i < data.length; i += 4) {
+        const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+        const val = gray < 195 ? 0 : 255;
+        data[i] = val;
+        data[i + 1] = val;
+        data[i + 2] = val;
+      }
+      ctx.putImageData(imgData, 0, 0);
+      return offCanvas;
+    }
+
+    async function runOcrOnCanvas() {
+      const badge = document.getElementById("ocr-status-badge");
+      badge.classList.remove("hidden");
+      badge.textContent = "準備高解析度圖面...";
+
+      const highResCanvas = await buildHighResOcrCanvas();
+      const rawWords = [];
+
+      const worker = await Tesseract.createWorker("eng", 1, {
+        logger: (m) => {
+          if (m.status === "recognizing text" && typeof m.progress === "number") {
+            badge.textContent = `高解析度 OCR 辨識中 ${Math.round(m.progress * 100)}%...`;
+          }
+        }
+      });
+
+      await worker.setParameters({
+        tessedit_pageseg_mode: Tesseract.PSM.SPARSE_TEXT
+      });
+
+      const { data } = await worker.recognize(highResCanvas);
+      await worker.terminate();
+
+      if (data && Array.isArray(data.words)) {
+        for (const w of data.words) {
+          const str = (w.text || "").trim();
+          if (!str) continue;
+
+          const { x0, y0, x1, y1 } = w.bbox;
+          const xPct = (x0 / highResCanvas.width) * 100;
+          const yPct = (y1 / highResCanvas.height) * 100;
+          const wPct = ((x1 - x0) / highResCanvas.width) * 100;
+          const hPct = ((y1 - y0) / highResCanvas.height) * 100;
+
+          if (xPct < 2.5 || xPct > 97.5 || yPct < 2.5 || yPct > 97.5) continue;
+          if (xPct > 56 && yPct > 77) continue;
+          if (wPct > 25 || hPct > 6) continue;
+
+          rawWords.push({ str, xPct, yPct, wPct, hPct });
+        }
+      }
+
+      const filtered = mergeAndFilterDimensionWords(rawWords);
+      badge.textContent = `OCR 完成，偵測到 ${filtered.length} 個尺寸`;
+      setTimeout(() => badge.classList.add("hidden"), 4500);
+      return filtered;
+    }
+
+    function mergeAndFilterDimensionWords(words) {
+      const sorted = [...words].sort((a, b) =>
+        Math.abs(a.yPct - b.yPct) < 0.85 ? a.xPct - b.xPct : a.yPct - b.yPct
+      );
 
       const merged = [];
-      for (const cur of rawItems) {
+      for (const cur of sorted) {
         const prev = merged[merged.length - 1];
         if (
           prev &&
-          Math.abs(prev.y - cur.y) < 6 &&
-          cur.x - (prev.x + prev.width) < 18
+          Math.abs(prev.yPct - cur.yPct) < 0.85 &&
+          cur.xPct - (prev.xPct + prev.wPct) < 2.2
         ) {
           prev.str = `${prev.str} ${cur.str}`.replace(/\s+/g, " ").trim();
-          prev.width = (cur.x + cur.width) - prev.x;
+          prev.wPct = (cur.xPct + cur.wPct) - prev.xPct;
+          prev.hPct = Math.max(prev.hPct, cur.hPct);
         } else {
           merged.push({ ...cur });
         }
       }
 
-      return filterValidDimensionItems(merged);
-    }
+      const excludeKeywords = /^(NOTES|SECTION|DETAIL|SCALE|REV|DATE|APPROV|PROTOTYPE|CONFIDENTIAL|SHEET|SIZE|DWG|PART|MATERIAL|DESCRIPTION|QTY|ITEM|SEE|NOTE|TOOL|PATH|ALL|AROUND|FINISH|MACHINING|APERTURE|VACUUM|SPECIAL|HANDLING|REQUIRED|TUNGSTEN|PURE|BASEPLATE|VSEA|MAX|MIN|THRU|BREAK|DO|NOT|FROM|NICKS|FREE|CONTAMINANTS|OPERATIONS|SHRINK|FIT|USING|INTO|SHOWN|BAG|TAG|WITH|LATEST|VENDOR|MECHANICAL|ENGRAVE|HIGH|LETTERING|APPROXIMATELY|WHERE|BALL|ENDMILL|CUTTER)$/i;
+      const dimensionRegex = /(\d+\.\d+|\.\d{2,4}|\b\d{3,4}\b|[Øø]\s*\.?\d+|R\s*\.?\d+|\d+\s*°|[2-5]\s*[xX]\s*\.?\d+)/;
 
-    /**
-     * 使用 Tesseract.js 對掃描或無文字層 PDF 進行 OCR 辨識並擷取座標
-     */
-    async function runOcrOnCanvas() {
-      const badge = document.getElementById("ocr-status-badge");
-      badge.classList.remove("hidden");
-      badge.textContent = "OCR 辨識中 0%...";
-
-      const srcCanvas = document.getElementById("pdf-render-canvas");
-      const ocrItems = [];
-
-      const worker = await Tesseract.createWorker("eng", 1, {
-        logger: (m) => {
-          if (m.status === "recognizing text" && typeof m.progress === "number") {
-            badge.textContent = `OCR 辨識中 ${Math.round(m.progress * 100)}%...`;
-          }
-        }
-      });
-
-      const { data } = await worker.recognize(srcCanvas);
-      await worker.terminate();
-
-      if (data && Array.isArray(data.lines)) {
-        for (const line of data.lines) {
-          const str = (line.text || "").replace(/\s+/g, " ").trim();
-          if (!str) continue;
-
-          const { x0, y0, x1, y1 } = line.bbox;
-          const xPct = (x0 / srcCanvas.width) * 100;
-          const yPct = (y1 / srcCanvas.height) * 100;
-          if (xPct < 2.5 || xPct > 97.5 || yPct < 2.5 || yPct > 97.5) continue;
-          if (xPct > 55 && yPct > 76) continue;
-
-          ocrItems.push({
-            str,
-            x: x0,
-            y: y1,
-            width: Math.max(10, x1 - x0),
-            height: Math.max(12, y1 - y0),
-            xPct,
-            yPct
-          });
-        }
-      }
-
-      badge.textContent = `OCR 完成 (${ocrItems.length} 筆)`;
-      setTimeout(() => badge.classList.add("hidden"), 4000);
-      return filterValidDimensionItems(ocrItems);
-    }
-
-    function filterValidDimensionItems(items) {
-      const excludeKeywords = /^(NOTES|SECTION|DETAIL|SCALE|REV|DATE|APPROV|PROTOTYPE|CONFIDENTIAL|SHEET|SIZE|DWG|PART|MATERIAL|DESCRIPTION|QTY|ITEM|SEE NOTE)/i;
-      const dimensionRegex = /(\d+\.\d+|\.\d+|\b\d{2,4}\b|Ø\s*\.?\d+|R\s*\.?\d+)/;
-
-      return items.filter((item) => {
-        if (excludeKeywords.test(item.str)) return false;
-        if (/^[1-9]\.\s+[A-Z]{3,}/.test(item.str)) return false;
-        return dimensionRegex.test(item.str);
+      return merged.filter((item) => {
+        const clean = item.str.replace(/[|,_'"`~]/g, "").trim();
+        if (!clean || clean.length < 2) return false;
+        if (excludeKeywords.test(clean)) return false;
+        if (/^[1-9]\.$/.test(clean)) return false;
+        if (!/\d/.test(clean)) return false;
+        item.str = clean;
+        return dimensionRegex.test(clean);
       });
     }
 
-    // ==================== 一鍵產生球標（自動支援內嵌文字 + OCR 備援） ====================
-    window.autoGenerateBalloons = async () => {
+    // ==================== 一鍵產生球標 ====================
+    window.autoGenerateBalloons = async (forceRescan = false) => {
       if (!pdfDoc) {
         alert("請先匯入工程圖 PDF 檔案！");
         return;
@@ -754,18 +846,18 @@
       const btn = document.getElementById("btn-auto-balloon");
       const origHtml = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>正在搜尋尺寸...</span>';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>正在高解析度搜尋尺寸...</span>';
 
       try {
-        if (detectedTextItems.length === 0) {
+        if (forceRescan || detectedTextItems.length === 0) {
           detectedTextItems = await runOcrOnCanvas();
         }
 
         const sorted = [...detectedTextItems].sort((a, b) => {
-          const rowA = Math.floor(a.y / 25);
-          const rowB = Math.floor(b.y / 25);
+          const rowA = Math.floor(a.yPct / 2.2);
+          const rowB = Math.floor(b.yPct / 2.2);
           if (rowA !== rowB) return rowA - rowB;
-          return a.x - b.x;
+          return a.xPct - b.xPct;
         });
 
         const newBalloons = [];
@@ -773,8 +865,8 @@
 
         sorted.forEach((item) => {
           const multiMatch = item.str.match(/^([2-5])\s*[xX]\s*(.+)$/);
-          const topRightX = Math.min(98, ((item.x + item.width + 10) / canvasWidth) * 100);
-          const topRightY = Math.max(2, ((item.y - item.height - 4) / canvasHeight) * 100);
+          const topRightX = Math.min(98, item.xPct + item.wPct + 0.9);
+          const topRightY = Math.max(2, item.yPct - item.hPct - 0.5);
 
           if (multiMatch) {
             const count = parseInt(multiMatch[1], 10);
@@ -824,11 +916,11 @@
         const existing = oldMap.get(String(b.label));
         return {
           itemNo: String(b.label),
-          feature: existing ? existing.feature : "distance",
+          feature: existing && existing.feature ? existing.feature : "distance",
           spec: b.specText || (existing ? existing.spec : ""),
-          tolPlus: existing ? existing.tolPlus : "+0.005",
-          tolMinus: existing ? existing.tolMinus : "-0.005",
-          equipment: existing ? existing.equipment : "CMM",
+          tolPlus: existing && existing.tolPlus ? existing.tolPlus : "+0.005",
+          tolMinus: existing && existing.tolMinus ? existing.tolMinus : "-0.005",
+          equipment: existing && existing.equipment ? existing.equipment : "CMM",
           s1: existing ? existing.s1 : "",
           s2: existing ? existing.s2 : "",
           s3: existing ? existing.s3 : "",
@@ -838,7 +930,7 @@
       });
     }
 
-    // ==================== 手動新增、拖曳、刪除球標 ====================
+    // ==================== 手動新增、雙擊修改、拖曳、刪除球標 ====================
     window.handleCanvasClick = (event) => {
       if (event.target.closest(".balloon-marker")) return;
       if (!pdfDoc) return;
@@ -882,6 +974,65 @@
       saveToFirebase();
     };
 
+    // 雙擊球標開啟修改視窗
+    window.openBalloonEditModal = (index) => {
+      editingBalloonIndex = index;
+      const b = balloons[index];
+      document.getElementById("edit-balloon-label").value = b.label ?? "";
+      document.getElementById("edit-balloon-spec").value = b.specText ?? "";
+      document.getElementById("balloon-edit-modal").classList.remove("hidden");
+      setTimeout(() => {
+        const input = document.getElementById("edit-balloon-label");
+        input.focus();
+        input.select();
+      }, 50);
+    };
+
+    window.closeBalloonEditModal = () => {
+      editingBalloonIndex = null;
+      document.getElementById("balloon-edit-modal").classList.add("hidden");
+    };
+
+    window.saveBalloonEdit = () => {
+      if (editingBalloonIndex === null || !balloons[editingBalloonIndex]) return;
+      const newLabel = document.getElementById("edit-balloon-label").value.trim();
+      const newSpec = document.getElementById("edit-balloon-spec").value.trim();
+
+      if (!newLabel) {
+        alert("球標編號不可為空白！");
+        return;
+      }
+
+      const oldLabel = balloons[editingBalloonIndex].label;
+      balloons[editingBalloonIndex].label = newLabel;
+      balloons[editingBalloonIndex].specText = newSpec;
+
+      // 同步更新對應報表列
+      const matchedRow = reportRows.find((r) => String(r.itemNo) === String(oldLabel));
+      if (matchedRow) {
+        matchedRow.itemNo = newLabel;
+        matchedRow.spec = newSpec;
+      } else {
+        syncBalloonsToReport();
+      }
+
+      closeBalloonEditModal();
+      renderBalloons();
+      renderReportTable();
+      saveToFirebase();
+    };
+
+    // 支援在編輯彈窗中按 Enter 快速儲存
+    document.addEventListener("keydown", (e) => {
+      const modal = document.getElementById("balloon-edit-modal");
+      if (!modal.classList.contains("hidden") && e.key === "Enter") {
+        e.preventDefault();
+        window.saveBalloonEdit();
+      } else if (!modal.classList.contains("hidden") && e.key === "Escape") {
+        window.closeBalloonEditModal();
+      }
+    });
+
     function renderBalloons() {
       const overlay = document.getElementById("balloon-overlay");
       overlay.innerHTML = "";
@@ -891,8 +1042,14 @@
         el.className = "balloon-marker";
         el.style.left = `${b.xPct}%`;
         el.style.top = `${b.yPct}%`;
-        el.title = `編號 ${b.label}${b.specText ? " | 規格: " + b.specText : ""} (可拖曳移動)`;
+        el.title = `編號 ${b.label}${b.specText ? " | 規格: " + b.specText : ""} (雙擊修改內容 / 拖曳移動)`;
         el.textContent = b.label;
+
+        // 雙擊球標更改內容
+        el.addEventListener("dblclick", (e) => {
+          e.stopPropagation();
+          openBalloonEditModal(index);
+        });
 
         const delBtn = document.createElement("span");
         delBtn.className = "balloon-delete-btn";
@@ -968,6 +1125,7 @@
       saveToFirebase();
     };
 
+    // ==================== 匯出球標 PDF（白底、紅框、紅字） ====================
     window.exportBalloonedPdf = () => {
       if (!pdfDoc) {
         alert("請先匯入工程圖 PDF！");
@@ -989,13 +1147,13 @@
 
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-        ctx.fillStyle = "#ef4444";
+        ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
         ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = "#dc2626";
         ctx.stroke();
 
-        ctx.fillStyle = "#ffffff";
+        ctx.fillStyle = "#dc2626";
         ctx.font = "bold 12px Arial, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -1045,7 +1203,7 @@
           const td = document.createElement("td");
           td.className = "editable-cell";
           if (field === "itemNo") {
-            td.className += " text-center font-bold text-blue-700";
+            td.className += " text-center font-bold text-red-600";
           } else if (field === "tolPlus" || field === "tolMinus") {
             td.className += " text-center font-mono";
           } else if (field === "equipment") {
