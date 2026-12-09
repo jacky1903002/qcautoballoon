@@ -29,6 +29,21 @@
       font-family: 'Microsoft JhengHei', 'Segoe UI', sans-serif;
       background-color: #f1f5f9;
     }
+    /* 全螢幕 PDF 檢視容器樣式（無左右拉條） */
+    #pdf-viewer-stage.is-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      width: 100vw;
+      height: 100vh;
+      max-width: 100vw;
+      border-radius: 0;
+      border: none;
+      background-color: #0f172a;
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding: 12px 16px;
+    }
     /* 球標樣式：白底、紅色外框、紅色文字 */
     .balloon-marker {
       position: absolute;
@@ -218,7 +233,7 @@
   </div>
 
   <!-- ==================== 球標雙擊編輯彈窗 ==================== -->
-  <div id="balloon-edit-modal" class="hidden fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-4" onclick="closeBalloonEditModal()">
+  <div id="balloon-edit-modal" class="hidden fixed inset-0 bg-slate-900/60 flex items-center justify-center z-[70] p-4" onclick="closeBalloonEditModal()">
     <div class="bg-white rounded-xl shadow-2xl max-w-sm w-full p-6 border border-slate-200" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
@@ -326,6 +341,12 @@
             <span>重新高解析度辨識</span>
           </button>
 
+          <button onclick="togglePdfFullscreen()" id="btn-toggle-fullscreen"
+            class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-expand"></i>
+            <span>全螢幕檢視</span>
+          </button>
+
           <button onclick="clearAllBalloons()"
             class="bg-white hover:bg-red-50 text-red-600 border border-red-200 px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
             <i class="fa-solid fa-trash-can"></i>
@@ -348,7 +369,7 @@
       <div class="bg-blue-50 border border-blue-200 text-blue-800 px-4 py-2 rounded-lg text-xs flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-4">
           <span><i class="fa-solid fa-circle-info mr-1"></i><strong>規則說明：</strong></span>
-          <span>• <strong>只要掃描到數字即於右上角自動加入球標</strong>（不限工程圖 NOTE 或框框區域）；順序由<strong>第 II 象限左上角往下至第 III 象限，依此類推往右編碼</strong>。</span>
+          <span>• <strong>匯入 PDF 時自動全螢幕且完整貼合左右兩側</strong>（無左右拉條）；<strong>只要掃描到數字即於右上角自動加入球標</strong>。</span>
           <span>• <strong>點擊圖面</strong>新增或點擊 <strong>×</strong> 刪除球標時，全部球標將<strong>自動重新依序編碼</strong>；<strong>雙擊球標</strong>可修改內容。</span>
         </div>
         <div class="font-semibold text-red-600">
@@ -356,16 +377,53 @@
         </div>
       </div>
 
-      <div class="flex-1 bg-slate-300/70 rounded-xl border border-slate-300 overflow-auto flex items-start justify-center p-6 min-h-[680px]">
-        <div id="canvas-wrapper" class="relative bg-white shadow-xl border border-slate-400 hidden" style="width: fit-content; height: fit-content;">
-          <canvas id="pdf-render-canvas" class="block"></canvas>
+      <!-- 工程圖顯示區（支援無左右拉條之全螢幕檢視） -->
+      <div id="pdf-viewer-stage" class="flex-1 bg-slate-300/70 rounded-xl border border-slate-300 overflow-x-hidden overflow-y-auto flex flex-col items-center justify-start p-4 min-h-[680px]">
+        <!-- 全螢幕模式下頂部浮動工具列 -->
+        <div id="fullscreen-floating-bar" class="hidden w-full max-w-[1600px] mb-3 bg-slate-800/95 text-white px-4 py-2.5 rounded-xl shadow-lg flex flex-wrap items-center justify-between gap-2 border border-slate-700">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="cursor-pointer bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-file-pdf text-red-400"></i>
+              <span>更換 PDF</span>
+              <input type="file" accept="application/pdf" class="hidden" onchange="handlePdfUpload(event)" />
+            </label>
+            <button onclick="autoGenerateBalloons(false)"
+              class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>一鍵產生球標</span>
+            </button>
+            <button onclick="renderFittedPdfPage()"
+              class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-arrows-left-right"></i>
+              <span>重新貼合兩側</span>
+            </button>
+            <span class="text-xs text-red-300 font-semibold ml-2">
+              球標總數：<span id="fs-balloon-total">0</span> 顆
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="exportBalloonedPdf()"
+              class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-download"></i>
+              <span>匯出球標 PDF</span>
+            </button>
+            <button onclick="exitPdfFullscreen()"
+              class="bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-compress"></i>
+              <span>退出全螢幕 (ESC)</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="canvas-wrapper" class="relative bg-white shadow-xl border border-slate-400 hidden max-w-full" style="width: fit-content; height: fit-content;">
+          <canvas id="pdf-render-canvas" class="block max-w-full h-auto"></canvas>
           <div id="balloon-overlay" class="absolute inset-0 cursor-crosshair" onclick="handleCanvasClick(event)"></div>
         </div>
 
         <div id="pdf-empty-state" class="my-auto text-center text-slate-500 py-20">
           <i class="fa-regular fa-file-pdf text-6xl text-slate-400 mb-4"></i>
           <p class="text-base font-semibold text-slate-600">請點擊上方「匯入工程圖 PDF」按鈕載入圖面</p>
-          <p class="text-xs text-slate-400 mt-1">只要掃描到數字即於右上角自動產生球標、支援拖曳與雙擊編輯</p>
+          <p class="text-xs text-slate-400 mt-1">匯入後自動全螢幕完整顯示左右兩側（無左右拉條）</p>
         </div>
       </div>
     </main>
@@ -640,11 +698,13 @@
     let isGenerating = false;
 
     let pdfDoc = null;
+    let currentPdfPage = null;
     let pdfFileName = "";
     let detectedTextItems = [];
     let balloons = [];
     let reportRows = [];
     let editingBalloonIndex = null;
+    let isPdfFullscreen = false;
 
     let sheetMeta = {
       logoUrl: "",
@@ -677,6 +737,81 @@
     };
 
     const MIN_DISPLAY_ROWS = 18;
+
+    // ==================== 全螢幕控制（自動貼合兩側、無左右拉條） ====================
+    function syncFullscreenUi() {
+      const stage = document.getElementById("pdf-viewer-stage");
+      const floatingBar = document.getElementById("fullscreen-floating-bar");
+      const toggleBtn = document.getElementById("btn-toggle-fullscreen");
+
+      if (isPdfFullscreen) {
+        stage.classList.add("is-fullscreen");
+        floatingBar.classList.remove("hidden");
+        toggleBtn.innerHTML = '<i class="fa-solid fa-compress"></i><span>退出全螢幕</span>';
+      } else {
+        stage.classList.remove("is-fullscreen");
+        floatingBar.classList.add("hidden");
+        toggleBtn.innerHTML = '<i class="fa-solid fa-expand"></i><span>全螢幕檢視</span>';
+      }
+      document.getElementById("fs-balloon-total").textContent = balloons.length;
+    }
+
+    window.enterPdfFullscreen = async () => {
+      isPdfFullscreen = true;
+      syncFullscreenUi();
+      await new Promise((r) => requestAnimationFrame(r));
+      await renderFittedPdfPage();
+    };
+
+    window.exitPdfFullscreen = async () => {
+      isPdfFullscreen = false;
+      syncFullscreenUi();
+      await new Promise((r) => requestAnimationFrame(r));
+      await renderFittedPdfPage();
+    };
+
+    window.togglePdfFullscreen = async () => {
+      if (isPdfFullscreen) {
+        await window.exitPdfFullscreen();
+      } else {
+        await window.enterPdfFullscreen();
+      }
+    };
+
+    window.renderFittedPdfPage = async () => {
+      if (!currentPdfPage) return;
+
+      const stage = document.getElementById("pdf-viewer-stage");
+      const canvas = document.getElementById("pdf-render-canvas");
+      const context = canvas.getContext("2d");
+
+      // 取得可用寬度（扣除左右 padding 與捲軸空間），確保兩側完整顯示且不出現左右拉條
+      const stageRect = stage.getBoundingClientRect();
+      const horizontalPad = isPdfFullscreen ? 44 : 48;
+      const availWidth = Math.max(320, (stageRect.width || window.innerWidth) - horizontalPad);
+
+      const baseViewport = currentPdfPage.getViewport({ scale: 1 });
+      const fitScale = availWidth / baseViewport.width;
+      const viewport = currentPdfPage.getViewport({ scale: fitScale });
+
+      canvas.width = Math.floor(viewport.width);
+      canvas.height = Math.floor(viewport.height);
+
+      document.getElementById("pdf-empty-state").classList.add("hidden");
+      document.getElementById("canvas-wrapper").classList.remove("hidden");
+
+      await currentPdfPage.render({ canvasContext: context, viewport }).promise;
+      renderBalloons();
+    };
+
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      if (!currentPdfPage || document.getElementById("page1-container").classList.contains("hidden")) return;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        window.renderFittedPdfPage();
+      }, 150);
+    });
 
     // ==================== 驗證與連線狀態監聽 ====================
     window.switchAuthMode = (mode) => {
@@ -863,7 +998,14 @@
         p2.classList.add("hidden");
         n1.className = "px-3.5 py-1.5 rounded-md text-xs font-semibold bg-blue-600 text-white transition flex items-center gap-1.5";
         n2.className = "px-3.5 py-1.5 rounded-md text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5";
+        if (currentPdfPage) {
+          window.renderFittedPdfPage();
+        }
       } else {
+        if (isPdfFullscreen) {
+          isPdfFullscreen = false;
+          syncFullscreenUi();
+        }
         p1.classList.add("hidden");
         p2.classList.remove("hidden");
         n2.className = "px-3.5 py-1.5 rounded-md text-xs font-semibold bg-blue-600 text-white transition flex items-center gap-1.5";
@@ -1049,7 +1191,7 @@
       });
     };
 
-    // ==================== 頁面一：PDF 匯入與高解析度 OCR（不限工程圖 NOTE / 框框） ====================
+    // ==================== 頁面一：PDF 匯入、自動全螢幕與完整顯示兩側 ====================
     window.handlePdfUpload = async (event) => {
       const file = event.target.files[0];
       if (!file) return;
@@ -1065,23 +1207,18 @@
 
       const arrayBuffer = await file.arrayBuffer();
       pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      const page = await pdfDoc.getPage(1);
+      currentPdfPage = await pdfDoc.getPage(1);
 
-      const scale = 1.6;
-      const viewport = page.getViewport({ scale });
-      const canvas = document.getElementById("pdf-render-canvas");
-      const context = canvas.getContext("2d");
+      // 1. 匯入 PDF 後自動改成全螢幕顯示，且不出現左右拉條
+      isPdfFullscreen = true;
+      syncFullscreenUi();
+      await new Promise((r) => requestAnimationFrame(r));
+      await window.renderFittedPdfPage();
 
-      canvas.width = viewport.width;
-      canvas.height = viewport.height;
-
-      document.getElementById("pdf-empty-state").classList.add("hidden");
-      document.getElementById("canvas-wrapper").classList.remove("hidden");
-
-      await page.render({ canvasContext: context, viewport }).promise;
-
-      const textContent = await page.getTextContent();
-      detectedTextItems = extractNumberTextItems(textContent, viewport);
+      const textContent = await currentPdfPage.getTextContent();
+      const fitViewport = currentPdfPage.getViewport({ scale: 1 });
+      detectedTextItems = extractNumberTextItems(textContent, fitViewport);
+      event.target.value = "";
       saveToFirebase();
     };
 
@@ -1452,11 +1589,17 @@
 
     document.addEventListener("keydown", (e) => {
       const modal = document.getElementById("balloon-edit-modal");
-      if (!modal.classList.contains("hidden") && e.key === "Enter") {
-        e.preventDefault();
-        window.saveBalloonEdit();
-      } else if (!modal.classList.contains("hidden") && e.key === "Escape") {
-        window.closeBalloonEditModal();
+      if (!modal.classList.contains("hidden")) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          window.saveBalloonEdit();
+        } else if (e.key === "Escape") {
+          window.closeBalloonEditModal();
+        }
+        return;
+      }
+      if (e.key === "Escape" && isPdfFullscreen) {
+        window.exitPdfFullscreen();
       }
     });
 
@@ -1493,6 +1636,7 @@
       });
 
       document.getElementById("balloon-total-text").textContent = balloons.length;
+      document.getElementById("fs-balloon-total").textContent = balloons.length;
       document.getElementById("badge-count").textContent = balloons.length;
     }
 
@@ -1723,13 +1867,11 @@
       saveToFirebase();
     };
 
-    // ==================== 清理浮點數精度尾數（如 8.120000000000001 -> 8.12） ====================
     function sanitizeImportedValue(val) {
       if (val === null || val === undefined) return "";
       const str = String(val).trim();
       if (!str) return "";
 
-      // 若出現典型 IEEE 754 浮點數長尾（例如 0000000000001 或 9999999999999）或科學記號
       if (/^[+-]?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(str)) {
         if (/\d{6,}/.test(str.split(".")[1] || "") || /[eE]/.test(str)) {
           const num = Number(str);
@@ -1741,7 +1883,6 @@
       return str;
     }
 
-    // ==================== 匯入 Excel 量測值 ====================
     window.handleImportExcel = async (event) => {
       const file = event.target.files[0];
       if (!file) return;
